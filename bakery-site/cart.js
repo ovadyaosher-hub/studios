@@ -1,0 +1,128 @@
+/* Order cart for the public site. No payment: it builds a structured message the bakery receives in WhatsApp
+   (or copied by hand). The admin app can read the same message back (admin/core.js parseOrderText). */
+(function () {
+  "use strict";
+  var CFG = window.SITE_CONFIG || { whatsapp: "", name: "חכמת הלחם" };
+  var KEY = "bakery-cart-v1";
+  var NL = String.fromCharCode(10);
+  var items = [];
+  try { items = JSON.parse(localStorage.getItem(KEY) || "[]").filter(function (x) { return x && x.id && x.qty > 0; }); } catch (e) { items = []; }
+  var bar, host;
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) { /* cart still works in memory */ } }
+  function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function money(n) { return "₪" + (Math.round(n * 100) / 100).toString().replace(/[.]0+$/, ""); }
+  function count() { return items.reduce(function (a, x) { return a + x.qty; }, 0); }
+  function total() { return items.reduce(function (a, x) { return a + x.qty * x.price; }, 0); }
+  function label(x) { return x.name + (x.size ? " (" + x.size + ")" : ""); }
+  function todayISO() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+
+  function add(v) {
+    var ex = items.filter(function (x) { return x.id === v.id; })[0];
+    if (ex) ex.qty += 1; else items.push({ id: v.id, name: v.name, size: v.size || "", price: v.price, qty: 1 });
+    save(); drawBar();
+    var live = document.getElementById("cart-live"); if (live) live.textContent = "נוסף להזמנה: " + label(v) + ". בהזמנה " + count() + " פריטים.";
+  }
+
+  function buildOrderText(f) {
+    var lines = ["הזמנה מהאתר - " + CFG.name];
+    lines.push("שם: " + f.name);
+    if (f.phone) lines.push("טלפון: " + f.phone);
+    lines.push("סוג: " + (f.type === "delivery" ? "משלוח" : "איסוף"));
+    if (f.date) lines.push("תאריך: " + f.date);
+    if (f.time) lines.push("שעה: " + f.time);
+    lines.push("פריטים:");
+    items.forEach(function (x) { lines.push(x.qty + " x " + label(x) + " [" + x.id + "]"); });
+    lines.push("סה\"כ: " + total() + " ₪ (המחיר הסופי יאושר על ידי המאפייה)");
+    if (f.notes) lines.push("הערות: " + f.notes);
+    return lines.join(NL);
+  }
+
+  function drawBar() {
+    if (!bar) {
+      bar = make("button", "cart-bar"); bar.type = "button"; bar.addEventListener("click", open);
+      document.body.appendChild(bar);
+      var live = make("div", "sr"); live.id = "cart-live"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite"); document.body.appendChild(live);
+      host = make("div"); host.id = "cart-host"; document.body.appendChild(host);
+    }
+    bar.hidden = count() === 0;
+    bar.textContent = "ההזמנה שלי · " + count() + " פריטים · " + money(total());
+  }
+
+  function close() { host.innerHTML = ""; document.removeEventListener("keydown", onKey); bar && bar.focus(); }
+  function onKey(e) { if (e.key === "Escape") close(); }
+
+  function open() {
+    host.innerHTML = "";
+    var back = make("div", "cart-back"); back.addEventListener("click", close);
+    var box = make("div", "cart-box"); box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "ההזמנה שלי");
+    var head = make("div", "cart-head"); head.appendChild(make("h2", "", "ההזמנה שלי"));
+    var x = make("button", "cart-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "סגירה"); x.addEventListener("click", close); head.appendChild(x);
+    var list = make("ul", "cart-lines");
+    var totalEl = make("p", "cart-total");
+    function drawLines() {
+      list.innerHTML = "";
+      items.forEach(function (it, i) {
+        var li = make("li", "cart-line");
+        li.appendChild(make("span", "cart-name", label(it)));
+        var st = make("span", "cart-step");
+        var minus = make("button", "", "−"); minus.type = "button"; minus.setAttribute("aria-label", "פחות: " + label(it));
+        minus.addEventListener("click", function () { it.qty -= 1; if (it.qty <= 0) items.splice(i, 1); save(); drawBar(); if (!items.length) { close(); } else drawLines(); });
+        var q = make("span", "cart-q", String(it.qty)); q.setAttribute("dir", "ltr");
+        var plus = make("button", "", "+"); plus.type = "button"; plus.setAttribute("aria-label", "יותר: " + label(it));
+        plus.addEventListener("click", function () { it.qty += 1; save(); drawBar(); drawLines(); });
+        st.appendChild(minus); st.appendChild(q); st.appendChild(plus); li.appendChild(st);
+        var pr = make("span", "cart-price", money(it.price * it.qty)); pr.setAttribute("dir", "ltr"); li.appendChild(pr);
+        list.appendChild(li);
+      });
+      totalEl.textContent = "סה\"כ משוער: " + money(total());
+    }
+    drawLines();
+
+    function fld(lbl, input) { var l = make("label", "cart-field"); l.appendChild(make("span", "", lbl)); l.appendChild(input); return l; }
+    var name = make("input"); name.type = "text"; name.autocomplete = "name"; name.required = true;
+    var phone = make("input"); phone.type = "tel"; phone.autocomplete = "tel"; phone.setAttribute("inputmode", "tel"); phone.setAttribute("dir", "ltr");
+    var type = make("select"); [["pickup", "איסוף מהמאפייה"], ["delivery", "משלוח (לתיאום)"]].forEach(function (o) { var op = make("option", "", o[1]); op.value = o[0]; type.appendChild(op); });
+    var date = make("input"); date.type = "date"; date.min = todayISO(); date.value = todayISO();
+    var time = make("input"); time.type = "time";
+    var notes = make("textarea"); notes.rows = 2;
+    var msg = make("p", "cart-msg"); msg.setAttribute("role", "alert");
+
+    function valid() {
+      if (!name.value.trim()) { msg.textContent = "נא למלא שם."; name.focus(); return null; }
+      return { name: name.value.trim(), phone: phone.value.trim(), type: type.value, date: date.value, time: time.value, notes: notes.value.trim() };
+    }
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+      var ta = make("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e) { /* ignore */ } ta.remove(); return Promise.resolve();
+    }
+    var actions = make("div", "cart-actions");
+    var wa = make("button", "cbtn cbtn-primary", CFG.whatsapp ? "שליחה בוואטסאפ" : "העתקת ההזמנה"); wa.type = "button";
+    wa.addEventListener("click", function () {
+      var f = valid(); if (!f) return; var text = buildOrderText(f);
+      if (CFG.whatsapp) { window.open("https://wa.me/" + CFG.whatsapp + "?text=" + encodeURIComponent(text), "_blank", "noopener"); msg.textContent = "נפתח וואטסאפ. לחצו שליחה שם כדי להשלים."; }
+      else copyText(text).then(function () { msg.textContent = "ההזמנה הועתקה. הדביקו אותה בוואטסאפ של המאפייה."; }, function () { msg.textContent = "ההעתקה נכשלה. סמנו והעתיקו את ההודעה ידנית."; });
+    });
+    actions.appendChild(wa);
+    if (CFG.whatsapp) {
+      var cp = make("button", "cbtn", "העתקת ההזמנה"); cp.type = "button";
+      cp.addEventListener("click", function () { var f = valid(); if (!f) return; copyText(buildOrderText(f)).then(function () { msg.textContent = "ההזמנה הועתקה."; }, function () { msg.textContent = "ההעתקה נכשלה."; }); });
+      actions.appendChild(cp);
+    }
+    var clear = make("button", "cbtn cbtn-ghost", "ריקון ההזמנה"); clear.type = "button";
+    clear.addEventListener("click", function () { if (!confirm("לרוקן את ההזמנה?")) return; items = []; save(); drawBar(); close(); });
+    actions.appendChild(clear);
+
+    var body = make("div", "cart-body");
+    [list, totalEl, fld("שם", name), fld("טלפון (לתיאום)", phone), fld("סוג", type), fld("תאריך", date), fld("שעה", time), fld("הערות", notes), msg, actions,
+      make("p", "cart-note", "אין תשלום באתר. ההזמנה נשלחת למאפייה, והיא תאשר מחיר וזמינות.")].forEach(function (n) { body.appendChild(n); });
+    box.appendChild(head); box.appendChild(body); host.appendChild(back); host.appendChild(box);
+    document.addEventListener("keydown", onKey);
+    name.focus();
+  }
+
+  window.Cart = { add: add, open: open, items: function () { return items.slice(); }, buildOrderText: buildOrderText, count: count };
+  document.addEventListener("DOMContentLoaded", drawBar);
+  if (document.readyState !== "loading") drawBar();
+})();
