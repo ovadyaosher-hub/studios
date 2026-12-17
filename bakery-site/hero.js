@@ -31,28 +31,6 @@
   }
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
-  /* ---- story: three acts scrubbed by scroll ---- */
-  var story = document.getElementById("story");
-  if (story) {
-    var acts = Array.prototype.slice.call(story.querySelectorAll(".act"));
-    var bgs = ["#fbf0df", "#efe8dc", "#fde8ee"];
-    if (reduce) { story.classList.add("still"); }
-    else {
-      var sTick = false;
-      var supd = function () {
-        sTick = false;
-        var total = story.offsetHeight - window.innerHeight;
-        var p = total > 0 ? clamp((window.scrollY - story.offsetTop) / total) : 0;
-        var a = Math.min(acts.length - 1, Math.floor(p * acts.length)); var t = p * acts.length - a;
-        acts.forEach(function (el, i) { el.classList.toggle("on", i === a); });
-        story.style.setProperty("--sbg", bgs[a]);
-        var imgs = acts[a].querySelectorAll(".act-art img");
-        imgs.forEach(function (im, i) { im.style.setProperty("--ar", ((t - 0.5) * 16 * (i ? -1 : 1)).toFixed(2) + "deg"); im.style.setProperty("--ay", ((0.5 - t) * 36).toFixed(1) + "px"); im.style.setProperty("--as", (0.94 + 0.08 * Math.sin(Math.PI * t)).toFixed(3)); });
-      };
-      window.addEventListener("scroll", function () { if (!sTick) { sTick = true; requestAnimationFrame(supd); } }, { passive: true }); window.addEventListener("resize", supd); supd();
-    }
-  }
-
   /* ---- videos: each plays only while visible; sound is the visitor's choice ---- */
   var cards = Array.prototype.slice.call(document.querySelectorAll(".vcard"));
   cards.forEach(function (c) {
