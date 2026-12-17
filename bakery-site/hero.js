@@ -16,7 +16,7 @@
       s.appendChild(bg); s.appendChild(fg); host.appendChild(s); return s;
     });
     var cur = 0;
-    if (!reduce && els.length > 1) setInterval(function () { els[cur].classList.remove("on"); cur = (cur + 1) % els.length; els[cur].classList.add("on"); }, 5200);
+    if (!reduce && els.length > 1) setInterval(function () { els[cur].classList.remove("on"); cur = (cur + 1) % els.length; els[cur].classList.add("on"); }, 2600);
     if (CFG.heroVideo) {
       var v = document.createElement("video"); v.className = "hero-video"; v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
       v.addEventListener("canplay", function () { v.classList.add("on"); var p = v.play(); if (p && p.catch) p.catch(function () {}); });
