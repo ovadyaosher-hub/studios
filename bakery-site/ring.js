@@ -207,12 +207,15 @@
   }
 
   /* ---------- page ---------- */
+  var catPhoto = { "לחמים": "img-draft/more/m-10.jpg", "מאפים": "img-draft/more/m-04.jpg", "עוגות": "img-draft/more/m-08.jpg", "קינוחים": "img-draft/more/m-06.jpg", "ממרחים": "img-draft/more/m-04.jpg", "שתייה": "img-draft/more/m-05.jpg" };
   function renderTabs(counts) {
     elTabs.innerHTML = "";
     order.forEach(function (c) {
       if (!counts[c]) return;
-      var b = make("button", "tab", c); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(!state.q && state.cat === c));
-      var n = make("span", "tab-n", String(counts[c])); b.appendChild(n);
+      var sel = !state.q && state.cat === c;
+      var b = make("button", "cat" + (sel ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(sel));
+      var ph = make("span", "cat-ph"); var im = make("img"); im.src = catPhoto[c]; im.alt = ""; im.loading = "lazy"; im.draggable = false; ph.appendChild(im);
+      b.appendChild(ph); b.appendChild(make("span", "cat-name", c)); b.appendChild(make("span", "cat-n", counts[c] + " מוצרים"));
       b.addEventListener("click", function () { state.cat = c; state.q = ""; if (elQ) elQ.value = ""; render(); });
       elTabs.appendChild(b);
     });

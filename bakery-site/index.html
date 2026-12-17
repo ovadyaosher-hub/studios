@@ -28,21 +28,19 @@
   <a class="skip" href="#main">דלג לתוכן</a>
 
   <main id="main">
-    <section class="hero2" id="top" aria-label="חכמת הלחם">
-      <div class="pin">
-        <div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
-        <img class="hero-logo2" src="img/logo.jpg" width="150" height="150" alt="חכמת הלחם">
-        <h1>פותחים<br>משהו טוב.</h1>
-        <p class="hero-lead2">מאפייה ובית קפה באשדוד. לחמים טריים בכל יום, קפה טוב, ארוחות בוקר וקינוחים.</p>
-        <div class="stage" id="stage" aria-hidden="true">
-          <div class="obj bag"><div class="fl"><img data-art="bag" src="art/bag.svg" alt=""></div></div>
-          <div class="obj croissant"><div class="fl"><img data-art="croissant" src="art/croissant.svg" alt=""></div></div>
-          <div class="obj donut"><div class="fl"><img data-art="donut" src="art/donut.svg" alt=""></div></div>
-          <div class="obj loaf"><div class="fl"><img data-art="loaf" src="art/loaf.svg" alt=""></div></div>
-          <div class="obj latte"><div class="fl"><img data-art="latte" src="art/latte.svg" alt=""></div></div>
+    <section class="hero" id="top" aria-label="חכמת הלחם">
+      <div class="hero-slides" id="hero-slides" aria-hidden="true"></div>
+      <div class="hero-veil" aria-hidden="true"></div>
+      <div class="hero-content">
+        <img class="hero-logo" src="img/logo.jpg" width="168" height="168" alt="חכמת הלחם">
+        <h1>לחם שנאפה הבוקר,<br>במקום.</h1>
+        <p class="hero-lead">מאפייה ובית קפה באשדוד. לחמים טריים בכל יום, קפה טוב, ארוחות בוקר וקינוחים.</p>
+        <div class="hero-cta">
+          <a class="pill pill-light" href="#menu">לתפריט</a>
+          <a class="pill pill-glass" href="https://www.google.com/maps/search/?api=1&amp;query=%D7%A8%D7%95%D7%92%D7%95%D7%96%D7%99%D7%9F%2027%20%D7%90%D7%A9%D7%93%D7%95%D7%93" rel="noopener">איך מגיעים</a>
         </div>
-        <a class="hero-hint" href="#menu">גללו, והשקית נפתחת</a>
       </div>
+      <a class="scroll-cue" href="#menu" aria-label="גלילה לתפריט"><span></span></a>
     </section>
 
     <div class="marquee" aria-hidden="true"><div class="mq-track"><span>לחם טרי</span><span>קפה טוב</span><span>ארוחות בוקר</span><span>מאפים</span><span>עוגות</span><span>קינוחים</span><span>לחם טרי</span><span>קפה טוב</span><span>ארוחות בוקר</span><span>מאפים</span><span>עוגות</span><span>קינוחים</span></div></div>
@@ -73,10 +71,10 @@
     <section class="sec" id="menu" aria-labelledby="menu-h">
       <div class="wrap">
         <p class="kicker reveal">התפריט</p>
-        <h2 id="menu-h" class="big reveal">מה תרצו היום?</h2>
+        <h2 id="menu-h" class="big reveal">בחרו קטגוריה.</h2>
         <p class="note-todo" data-todo>טיוטה: מוצרים ומחירים מקובץ מעקב המוצרים. תמונות לדוגמה מהאינסטגרם של המאפייה עד שיהיו תמונות מוצר.</p>
         <div class="menu-tools reveal">
-          <div class="tabs" id="tabs" role="tablist" aria-label="קטגוריות"></div>
+          <div class="cats" id="tabs" role="tablist" aria-label="קטגוריות"></div>
           <div class="tools-row">
             <label class="search"><span class="sr">חיפוש מוצר</span><input id="q" type="search" inputmode="search" placeholder="חיפוש מוצר" autocomplete="off"></label>
             <div class="ktogs" id="kos" role="group" aria-label="כשרות"></div>
@@ -98,17 +96,32 @@
     </section>
 
     <section class="sec watch" id="watch" aria-labelledby="watch-h">
-      <div class="wrap watch-grid">
-        <div class="watch-text">
-          <p class="kicker reveal">ראו אותנו</p>
-          <h2 id="watch-h" class="big reveal">מהמטבח<br>אל הצלחת.</h2>
-          <p class="lead-l reveal">סופגניות שמתמלאות במקום, בכל בוקר. ככה זה נראה.</p>
-          <p class="note-todo" data-todo>טיוטה: הסרטון הורד מהטיקטוק הציבורי של העסק. נדרש אישור של בעל העסק לשימוש באתר.</p>
-        </div>
-        <div class="watch-media reveal">
-          <video id="vid" muted loop playsinline preload="metadata" poster="video/donuts-poster.jpg" aria-label="סרטון: מילוי סופגניות במאפייה"><source src="video/donuts.mp4" type="video/mp4"></video>
-          <button type="button" class="vsound" id="vsound" aria-pressed="false">הפעלת קול</button>
-        </div>
+      <div class="wrap">
+        <p class="kicker reveal">ראו אותנו</p>
+        <h2 id="watch-h" class="big reveal">מהמטבח אל הצלחת.</h2>
+        <p class="note-todo" data-todo>טיוטה: הסרטונים הורדו מהטיקטוק הציבורי של העסק. נדרש אישור של בעל העסק לשימוש באתר.</p>
+      </div>
+      <div class="vrow" id="vrow">
+          <figure class="vcard">
+            <video muted loop playsinline preload="metadata" poster="video/donuts-poster.jpg" aria-label="סרטון: מילוי סופגניות במאפייה"><source src="video/donuts.mp4" type="video/mp4"></video>
+            <button type="button" class="vsound" aria-pressed="false">הפעלת קול</button>
+          </figure>
+          <figure class="vcard">
+            <video muted loop playsinline preload="metadata" poster="video/kitchen-poster.jpg" aria-label="סרטון: אפייה במטבח"><source src="video/kitchen.mp4" type="video/mp4"></video>
+            <button type="button" class="vsound" aria-pressed="false">הפעלת קול</button>
+          </figure>
+          <figure class="vcard">
+            <video muted loop playsinline preload="metadata" poster="video/shop-poster.jpg" aria-label="סרטון: בתוך המאפייה"><source src="video/shop.mp4" type="video/mp4"></video>
+            <button type="button" class="vsound" aria-pressed="false">הפעלת קול</button>
+          </figure>
+          <figure class="vcard">
+            <video muted loop playsinline preload="metadata" poster="video/croissant-poster.jpg" aria-label="סרטון: הקרואסון האחרון במשמרת"><source src="video/croissant.mp4" type="video/mp4"></video>
+            <button type="button" class="vsound" aria-pressed="false">הפעלת קול</button>
+          </figure>
+          <figure class="vcard">
+            <video muted loop playsinline preload="metadata" poster="video/guest-poster.jpg" aria-label="סרטון: אורח טועם סופגנייה"><source src="video/guest.mp4" type="video/mp4"></video>
+            <button type="button" class="vsound" aria-pressed="false">הפעלת קול</button>
+          </figure>
       </div>
     </section>
 
