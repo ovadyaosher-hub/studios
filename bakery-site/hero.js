@@ -63,6 +63,16 @@
     }
   }
 
+
+  /* Video: plays only while visible; the sound button is the user's choice. */
+  var vid = document.getElementById("vid"), vs = document.getElementById("vsound");
+  if (vid) {
+    if ("IntersectionObserver" in window && !reduce) {
+      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } else vid.pause(); }); }, { threshold: 0.35 }).observe(vid);
+    }
+    if (vs) vs.addEventListener("click", function () { vid.muted = !vid.muted; vs.setAttribute("aria-pressed", String(!vid.muted)); vs.textContent = vid.muted ? "הפעלת קול" : "השתקה"; if (!vid.muted) { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } });
+  }
+
   var rev = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window && !reduce) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: 0.12 });
