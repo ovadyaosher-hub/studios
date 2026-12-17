@@ -33,9 +33,9 @@ a { color: inherit; }
 .bag .fl { animation: none; }
 .bag img { transform-origin: 50% 100%; transform: scale(calc(1 - var(--open, 0) * .04)); }
 .croissant { --w: clamp(120px, 28vw, 230px); --tx: -30vw; --ty: -20svh; --tr: -14deg; --ts: 1; z-index: 3; }
-.donut { --w: clamp(110px, 25vw, 210px); --tx: 24vw; --ty: -26svh; --tr: 12deg; --ts: 1; z-index: 3; }
+.donut { --w: clamp(150px, 38vw, 270px); --tx: 22vw; --ty: -25svh; --tr: 8deg; --ts: 1; z-index: 3; }
 .loaf { --w: clamp(140px, 31vw, 250px); --tx: -22vw; --ty: -4svh; --tr: -6deg; --ts: .9; z-index: 1; }
-.latte { --w: clamp(90px, 20vw, 170px); --tx: 29vw; --ty: -3svh; --tr: 8deg; --ts: .95; z-index: 1; }
+.latte { --w: clamp(100px, 22vw, 180px); --tx: 29vw; --ty: -3svh; --tr: 8deg; --ts: .95; z-index: 1; }
 @media (min-width: 900px) { .croissant { --tx: -300px; --ty: -22svh; } .donut { --tx: 270px; --ty: -26svh; } .loaf { --tx: -190px; --ty: -3svh; } .latte { --tx: 300px; --ty: -2svh; } }
 .obj:not(.bag) { --e: 0; transform: translate(calc(var(--tx) * var(--e)), calc(var(--ty) * var(--e) + (1 - var(--e)) * 14svh)) rotate(calc(var(--tr) * var(--e))) scale(calc(.25 + (var(--ts) - .25) * var(--e))); opacity: var(--e); }
 .hero2.still .obj:not(.bag) { --e: 1; }

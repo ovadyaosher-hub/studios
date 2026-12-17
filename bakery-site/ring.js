@@ -19,12 +19,17 @@
   };
   /* Stand-in photos from the bakery's own Instagram until product photos arrive. img/products/<id>.jpg wins when listed in SITE_CONFIG.productImages. */
   var photos = {
-    "לחמים": ["img-draft/ig-03.jpg", "img-draft/ig-04.jpg"],
-    "מאפים": ["img-draft/ig-04.jpg", "img-draft/ig-02.jpg"],
-    "עוגות": ["img-draft/ig-07.jpg", "img-draft/ig-06.jpg"],
-    "קינוחים": ["img-draft/ig-01.jpg", "img-draft/ig-06.jpg"],
-    "ממרחים": ["img-draft/ig-03.jpg"],
-    "שתייה": ["img-draft/ig-08.jpg", "img-draft/ig-05.jpg"]
+    bread: ["img-draft/more/m-10.jpg", "img-draft/more/m-03.jpg"],
+    roll: ["img-draft/more/m-12.jpg", "img-draft/more/m-09.jpg"],
+    croissant: ["img-draft/more/m-02.jpg", "img-draft/more/m-09.jpg"],
+    pie: ["img-draft/more/m-04.jpg"],
+    cake: ["img-draft/more/m-08.jpg"],
+    donut: ["img-draft/more/m-06.jpg", "img-draft/more/m-01.jpg"],
+    cookie: ["img-draft/more/m-06.jpg"],
+    cup: ["img-draft/more/m-11.jpg", "img-draft/more/m-05.jpg"],
+    bottle: ["img-draft/more/m-05.jpg"],
+    cupcake: ["img-draft/more/m-08.jpg"],
+    jar: ["img-draft/more/m-04.jpg"]
   };
   var NS = "http://www.w3.org/2000/svg";
   var ICONS = {
@@ -84,7 +89,7 @@
     if (CFG.productImages && CFG.productImages[pid]) return "img/products/" + pid + ".jpg";
     var kind = iconFor(p);
     if (CFG.typeImages && CFG.typeImages.indexOf(kind) > -1) return "img/types/" + kind + ".jpg";
-    var list = photos[p.category] || photos["לחמים"]; var n = parseInt(String(pid).replace(/\D/g, ""), 10) || 0;
+    var list = photos[kind] || photos.bread; var n = parseInt(String(pid).replace(/\D/g, ""), 10) || 0;
     return list[n % list.length];
   }
 
