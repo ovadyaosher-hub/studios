@@ -13,7 +13,7 @@ a { color: inherit; }
 .narrow { width: min(760px, 100% - 2.4rem); }
 
 /* פתיחה: שקית שנפתחת בגלילה */
-.hero2 { position: relative; height: 230svh; background: var(--warm); }
+.hero2 { position: relative; height: 210svh; background: var(--warm); }
 .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(1rem, 4svh, 2.2rem) 1.2rem 1rem; }
 .hero2.still { height: auto; } .hero2.still .pin { position: relative; height: auto; min-height: 100svh; }
 .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .7; pointer-events: none; }
@@ -40,6 +40,26 @@ a { color: inherit; }
 .obj:not(.bag) { --e: 0; transform: translate(calc(var(--tx) * var(--e)), calc(var(--ty) * var(--e) + (1 - var(--e)) * 14svh)) rotate(calc(var(--tr) * var(--e))) scale(calc(.25 + (var(--ts) - .25) * var(--e))); opacity: var(--e); }
 .hero2.still .obj:not(.bag) { --e: 1; }
 .hero-hint { position: relative; margin-top: .3rem; font-size: .95rem; font-weight: 700; color: var(--ink2); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+
+
+/* שורת טקסט נעה */
+.marquee { overflow: hidden; background: var(--ink); color: #fff; padding: .9rem 0; border-block: 0; }
+.mq-track { display: flex; gap: 2.2rem; width: max-content; animation: mq 28s linear infinite; font-size: clamp(1.3rem, 4.5vw, 2.2rem); font-weight: 900; letter-spacing: -.01em; }
+.mq-track span::after { content: "✦"; margin-inline-start: 2.2rem; color: var(--accent2); }
+@keyframes mq { from { transform: translateX(0); } to { transform: translateX(50%); } }
+
+/* סיפור בגלילה: שלושה מערכים */
+.story { position: relative; height: 270svh; background: var(--sbg, #fbf0df); transition: background .7s ease; }
+.story .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.act { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.2rem; opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s var(--ease); pointer-events: none; }
+.act.on { opacity: 1; transform: none; }
+.act-k { margin: 0; font-weight: 800; color: var(--accent); letter-spacing: .1em; font-size: 1rem; }
+.act-h { margin: .2rem 0 0; font-size: clamp(3rem, 15vw, 9rem); line-height: .95; letter-spacing: -.04em; font-weight: 900; }
+.act-art { position: relative; width: min(560px, 92vw); height: 34svh; margin: .6rem 0; display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.act-art img { max-height: 100%; width: auto; max-width: 48%; object-fit: contain; filter: drop-shadow(0 22px 28px rgba(70,40,10,.3)); will-change: transform; transform: translateY(var(--ay, 0px)) rotate(var(--ar, 0deg)) scale(var(--as, 1)); }
+.act-art .a2 { --ar: 6deg; margin-top: 3svh; }
+.act-t { margin: 0; font-size: clamp(1.1rem, 3.6vw, 1.5rem); color: #3a352e; font-weight: 600; }
+.story.still { height: auto; } .story.still .pin { position: relative; height: auto; } .story.still .act { position: relative; inset: auto; opacity: 1; transform: none; padding: 4rem 1.2rem; }
 
 /* תפריט צף */
 .dock { position: fixed; z-index: 50; inset-inline: 0; bottom: max(14px, env(safe-area-inset-bottom)); margin-inline: auto; width: fit-content; display: flex; align-items: center; gap: .3rem; padding: .35rem .4rem .35rem .45rem; border-radius: 999px; background: rgba(255,255,255,.78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 10px 34px rgba(30,20,10,.18), 0 0 0 1px rgba(0,0,0,.05); }
