@@ -15,8 +15,15 @@
       var fg = document.createElement("img"); fg.className = "slide-fg"; fg.src = src; fg.alt = ""; fg.decoding = "async"; fg.draggable = false; if (i > 1) fg.loading = "lazy";
       s.appendChild(bg); s.appendChild(fg); host.appendChild(s); return s;
     });
-    var cur = 0;
-    if (!reduce && els.length > 1) setInterval(function () { els[cur].classList.remove("on"); cur = (cur + 1) % els.length; els[cur].classList.add("on"); }, 2600);
+    var cur = 0, zoomIn = true;
+    function play(el) { el.classList.remove("zin", "zout", "run"); void el.offsetWidth; el.classList.add(zoomIn ? "zin" : "zout", "run"); }
+    play(els[0]);
+    if (!reduce && els.length > 1) setInterval(function () {
+      var old = els[cur]; old.classList.remove("on");
+      setTimeout(function () { old.classList.remove("run"); }, 1100);
+      cur = (cur + 1) % els.length; zoomIn = !zoomIn;
+      els[cur].classList.add("on"); play(els[cur]);
+    }, 2600);
     if (CFG.heroVideo) {
       var v = document.createElement("video"); v.className = "hero-video"; v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
       v.addEventListener("canplay", function () { v.classList.add("on"); var p = v.play(); if (p && p.catch) p.catch(function () {}); });
