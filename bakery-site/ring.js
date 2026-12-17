@@ -19,16 +19,16 @@
   };
   /* Stand-in photos from the bakery's own Instagram until product photos arrive. img/products/<id>.jpg wins when listed in SITE_CONFIG.productImages. */
   var photos = {
-    bread: ["img-draft/more/m-10.jpg", "img-draft/more/m-03.jpg"],
+    bread: ["img-draft/more/m-10.jpg", "img-draft/more/m-03.jpg", "img-draft/more/m-09.jpg", "img-draft/more/m-12.jpg"],
     roll: ["img-draft/more/m-12.jpg", "img-draft/more/m-09.jpg"],
     croissant: ["img-draft/more/m-02.jpg", "img-draft/more/m-09.jpg"],
     pie: ["img-draft/more/m-04.jpg"],
-    cake: ["img-draft/more/m-08.jpg"],
-    donut: ["img-draft/more/m-06.jpg", "img-draft/more/m-01.jpg"],
+    cake: ["img-draft/more/m-08.jpg", "img-draft/more/m-06.jpg", "img-draft/more/m-05.jpg"],
+    donut: ["img-draft/more/m-06.jpg", "img-draft/more/m-01.jpg", "img-draft/more/m-08.jpg"],
     cookie: ["img-draft/more/m-06.jpg"],
     cup: ["img-draft/more/m-11.jpg", "img-draft/more/m-05.jpg"],
     bottle: ["img-draft/more/m-05.jpg"],
-    cupcake: ["img-draft/more/m-08.jpg"],
+    cupcake: ["img-draft/more/m-08.jpg", "img-draft/more/m-06.jpg", "img-draft/more/m-05.jpg"],
     jar: ["img-draft/more/m-04.jpg"]
   };
   var NS = "http://www.w3.org/2000/svg";
@@ -84,12 +84,12 @@
     return defs[defs.length - 1][0];
   }
   function filtered() { return all.filter(function (p) { return (!state.kos || p.kosher === state.kos) && (!state.q || norm(p.name).indexOf(norm(state.q)) > -1); }); }
-  function photoFor(p) {
+  function photoFor(p, idx) {
     var pid = p.variants[0].id;
     if (CFG.productImages && CFG.productImages[pid]) return "img/products/" + pid + ".jpg";
     var kind = iconFor(p);
     if (CFG.typeImages && CFG.typeImages.indexOf(kind) > -1) return "img/types/" + kind + ".jpg";
-    var list = photos[kind] || photos.bread; var n = parseInt(String(pid).replace(/\D/g, ""), 10) || 0;
+    var list = photos[kind] || photos.bread; var n = typeof idx === "number" ? idx : (parseInt(String(pid).replace(/\D/g, ""), 10) || 0);
     return list[n % list.length];
   }
 
@@ -98,9 +98,9 @@
     var self = this;
     var N = items.length;
     var wide = window.innerWidth >= 900;
-    var CW = wide ? 190 : 150, CH = wide ? 250 : 205, GAP = wide ? 16 : 10;
+    var CW = wide ? 230 : 150, CH = wide ? 300 : 205, GAP = wide ? 20 : 10;
     var step = 360 / Math.max(N, 1);
-    var R = N >= 6 ? Math.max(wide ? 430 : 300, (CW + GAP) / (2 * Math.tan(Math.PI / N))) : 0;
+    var R = N >= 6 ? Math.max(wide ? 640 : 300, (CW + GAP) / (2 * Math.tan(Math.PI / N))) : 0;
     var theta = 0, vel = 0, sel = -1, raf = 0, dragging = false, moved = 0, lastX = 0, lastT = 0, samples = [];
     var view = make("div", "ring-view");
     var stage = make("div", "ring-stage");
@@ -108,7 +108,7 @@
     view.setAttribute("role", "group"); view.setAttribute("aria-roledescription", "קרוסלה"); view.setAttribute("aria-label", label + ". גללו עם האצבע או עם החיצים"); view.tabIndex = 0;
     var cards = items.map(function (p, i) {
       var c = make("div", "ring-card"); c.style.width = CW + "px"; c.style.height = CH + "px"; c.style.marginLeft = (-CW / 2) + "px"; c.style.marginTop = (-CH / 2) + "px";
-      var img = make("img", "ring-img"); img.alt = ""; img.src = photoFor(p); img.loading = "lazy"; img.decoding = "async"; img.draggable = false;
+      var img = make("img", "ring-img"); img.alt = ""; img.src = photoFor(p, i); img.loading = "lazy"; img.decoding = "async"; img.draggable = false;
       var shade = make("div", "ring-shade");
       var ico = svgIcon(iconFor(p));
       var meta = make("div", "ring-meta"); meta.appendChild(make("span", "ring-name", p.name));

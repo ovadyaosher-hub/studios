@@ -14,6 +14,8 @@
     if (assets[key]) img.src = assets[key];
   });
 
+  function sizeStage() { if (stage) stage.style.setProperty("--sh", stage.clientHeight + "px"); }
+  sizeStage(); window.addEventListener("resize", sizeStage);
   var objs = stage ? Array.prototype.slice.call(stage.querySelectorAll(".obj:not(.bag)")) : [];
   var bag = stage ? stage.querySelector(".bag") : null;
   var delays = [0.0, 0.1, 0.2, 0.3];
