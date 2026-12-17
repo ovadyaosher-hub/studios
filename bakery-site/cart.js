@@ -17,10 +17,10 @@
   function label(x) { return x.name + (x.size ? " (" + x.size + ")" : ""); }
   function todayISO() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 
-  function add(v) {
+  function add(v, fromEl) {
     var ex = items.filter(function (x) { return x.id === v.id; })[0];
     if (ex) ex.qty += 1; else items.push({ id: v.id, name: v.name, size: v.size || "", price: v.price, qty: 1 });
-    save(); drawBar();
+    save(); drawBar(); fly(fromEl);
     var live = document.getElementById("cart-live"); if (live) live.textContent = "נוסף להזמנה: " + label(v) + ". בהזמנה " + count() + " פריטים.";
   }
 
@@ -39,15 +39,39 @@
   }
 
   function drawBar() {
-    if (!bar) {
-      bar = make("button", "cart-bar"); bar.type = "button"; bar.addEventListener("click", open);
-      document.body.appendChild(bar);
+    if (!host) {
+      var dock = document.getElementById("dock-cart");
+      if (dock) { bar = dock; bar.addEventListener("click", open); }
+      else { bar = make("button", "cart-bar"); bar.type = "button"; bar.addEventListener("click", open); document.body.appendChild(bar); }
       var live = make("div", "sr"); live.id = "cart-live"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite"); document.body.appendChild(live);
       host = make("div"); host.id = "cart-host"; document.body.appendChild(host);
     }
-    bar.hidden = count() === 0;
-    bar.textContent = "ההזמנה שלי · " + count() + " פריטים · " + money(total());
+    var n = count();
+    if (bar.id === "dock-cart") {
+      var badge = bar.querySelector(".dock-n"); if (badge) badge.textContent = String(n);
+      bar.classList.toggle("has", n > 0);
+      bar.setAttribute("aria-label", n ? "ההזמנה שלי: " + n + " פריטים, " + money(total()) : "ההזמנה שלי: ריקה");
+    } else {
+      bar.hidden = n === 0;
+      bar.textContent = "ההזמנה שלי · " + n + " פריטים · " + money(total());
+    }
   }
+
+  /* a small card flies from the button into the bag in the dock */
+  function fly(fromEl) {
+    var dock = document.getElementById("dock-cart");
+    if (!dock || !fromEl || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) || !fromEl.animate) { bumpBag(); return; }
+    var a = fromEl.getBoundingClientRect(), b = dock.getBoundingClientRect();
+    var dot = make("div", "fly"); document.body.appendChild(dot);
+    var x0 = a.left + a.width / 2 - 20, y0 = a.top + a.height / 2 - 20, x1 = b.left + b.width / 2 - 20, y1 = b.top + b.height / 2 - 20;
+    var anim = dot.animate([
+      { transform: "translate(" + x0 + "px," + y0 + "px) scale(1)", opacity: 1 },
+      { transform: "translate(" + ((x0 + x1) / 2) + "px," + (Math.min(y0, y1) - 90) + "px) scale(.9)", opacity: 1, offset: .5 },
+      { transform: "translate(" + x1 + "px," + y1 + "px) scale(.35)", opacity: .2 }
+    ], { duration: 720, easing: "cubic-bezier(.4,.1,.3,1)" });
+    anim.onfinish = function () { dot.remove(); bumpBag(); };
+  }
+  function bumpBag() { var d = document.getElementById("dock-cart"); if (!d || !d.animate) return; d.animate([{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 380, easing: "ease-out" }); }
 
   function close() { host.innerHTML = ""; document.removeEventListener("keydown", onKey); bar && bar.focus(); }
   function onKey(e) { if (e.key === "Escape") close(); }

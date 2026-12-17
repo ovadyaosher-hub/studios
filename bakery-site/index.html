@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>חכמת הלחם | מאפייה ובית קפה באשדוד</title>
   <meta name="description" content="חכמת הלחם: מאפייה ובית קפה ברוגוזין 27, אשדוד. לחמים טריים שנאפים במקום כל יום, קפה טוב, ארוחות בוקר וקינוחים.">
-  <meta name="theme-color" content="#1d1510">
+  <meta name="theme-color" content="#fbf7f0">
   <meta property="og:title" content="חכמת הלחם | מאפייה ובית קפה באשדוד">
   <meta property="og:description" content="לחמים טריים שנאפים במקום כל יום, קפה טוב, ארוחות בוקר וקינוחים.">
   <meta property="og:type" content="website">
@@ -27,28 +27,22 @@
 <body>
   <a class="skip" href="#main">דלג לתוכן</a>
 
-  <header class="gh">
-    <nav class="gh-nav" aria-label="ראשי">
-      <a href="#menu">התפריט</a>
-      <a href="#about">עלינו</a>
-      <a href="#visit">איך מגיעים</a>
-    </nav>
-  </header>
-
   <main id="main">
-    <section class="hero" id="top" aria-label="חכמת הלחם">
-      <div class="hero-slides" id="hero-slides" aria-hidden="true"></div>
-      <div class="hero-veil" aria-hidden="true"></div>
-      <div class="hero-content">
-        <img class="hero-logo" src="img/logo.jpg" width="168" height="168" alt="חכמת הלחם">
-        <h1>לחם שנאפה הבוקר,<br>במקום.</h1>
-        <p class="hero-lead">מאפייה ובית קפה באשדוד. לחמים טריים בכל יום, קפה טוב, ארוחות בוקר וקינוחים.</p>
-        <div class="hero-cta">
-          <a class="pill pill-light" href="#menu">לתפריט</a>
-          <a class="pill pill-glass" href="https://www.google.com/maps/search/?api=1&amp;query=%D7%A8%D7%95%D7%92%D7%95%D7%96%D7%99%D7%9F%2027%20%D7%90%D7%A9%D7%93%D7%95%D7%93" rel="noopener">איך מגיעים</a>
+    <section class="hero2" id="top" aria-label="חכמת הלחם">
+      <div class="pin">
+        <div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+        <img class="hero-logo2" src="img/logo.jpg" width="150" height="150" alt="חכמת הלחם">
+        <h1>פותחים<br>משהו טוב.</h1>
+        <p class="hero-lead2">מאפייה ובית קפה באשדוד. לחמים טריים בכל יום, קפה טוב, ארוחות בוקר וקינוחים.</p>
+        <div class="stage" id="stage" aria-hidden="true">
+          <div class="obj bag"><div class="fl"><img data-art="bag" src="art/bag.svg" alt=""></div></div>
+          <div class="obj croissant"><div class="fl"><img data-art="croissant" src="art/croissant.svg" alt=""></div></div>
+          <div class="obj donut"><div class="fl"><img data-art="donut" src="art/donut.svg" alt=""></div></div>
+          <div class="obj loaf"><div class="fl"><img data-art="loaf" src="art/loaf.svg" alt=""></div></div>
+          <div class="obj latte"><div class="fl"><img data-art="latte" src="art/latte.svg" alt=""></div></div>
         </div>
+        <a class="hero-hint" href="#menu">גללו, והשקית נפתחת</a>
       </div>
-      <a class="scroll-cue" href="#menu" aria-label="גלילה לתפריט"><span></span></a>
     </section>
 
     <section class="sec" id="menu" aria-labelledby="menu-h">
@@ -65,11 +59,11 @@
           <p class="count" id="count" role="status" aria-live="polite"></p>
         </div>
         <div id="rings"></div>
-        <p class="tip">גוללים את הגלגל עם האצבע. הלחיצה על מוצר בוחרת אותו, ואפשר להוסיף להזמנה.</p>
+        <p class="tip">גוללים את הגלגל עם האצבע. הלחיצה על מוצר בוחרת אותו, והוספה שמה אותו בשקית.</p>
       </div>
     </section>
 
-    <section class="sec dark" id="about" aria-labelledby="about-h">
+    <section class="sec soft" id="about" aria-labelledby="about-h">
       <div class="wrap narrow">
         <p class="kicker reveal">קצת עלינו</p>
         <h2 id="about-h" class="big reveal">מאפייה ובית קפה<br>ברוגוזין 27.</h2>
@@ -98,6 +92,15 @@
       <p><a href="accessibility.html">הצהרת נגישות</a> · <a href="privacy.html">פרטיות</a></p>
     </div>
   </footer>
+
+  <nav class="dock" aria-label="ניווט מהיר">
+    <a href="#menu">תפריט</a>
+    <a href="#visit">איך מגיעים</a>
+    <button type="button" id="dock-cart" class="dock-cart" aria-label="ההזמנה שלי: ריקה">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M7 11h18l1.6 16H5.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M11.5 11V9a4.5 4.5 0 0 1 9 0v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span class="dock-n" aria-hidden="true">0</span>
+    </button>
+  </nav>
 
   <script src="config.js"></script>
   <script src="products-grouped.js"></script>

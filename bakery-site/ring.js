@@ -147,7 +147,7 @@
         var li = make("li", "dt-var"); li.appendChild(make("span", "dt-size", v.size || "מחיר"));
         var pr = make("span", "dt-price", money(v.price)); pr.setAttribute("dir", "ltr"); li.appendChild(pr);
         var b = make("button", "add", "הוספה"); b.type = "button"; b.setAttribute("aria-label", "הוספה להזמנה: " + p.name + (v.size ? " (" + v.size + ")" : ""));
-        b.addEventListener("click", function () { if (window.Cart) window.Cart.add({ id: v.id, name: p.name, size: v.size, price: v.price }); });
+        b.addEventListener("click", function () { if (window.Cart) window.Cart.add({ id: v.id, name: p.name, size: v.size, price: v.price }, b); });
         li.appendChild(b); ul.appendChild(li);
       });
       detail.appendChild(ul);
