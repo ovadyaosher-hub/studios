@@ -34,7 +34,7 @@
     </div>
     <div class="road" aria-hidden="true">
       <div class="lines"></div>
-      <svg class="truck drive" viewBox="0 0 640 190" role="img" aria-label="משאית">
+      <svg class="truck drive" viewBox="0 0 900 240" role="img" aria-label="משאית">
         <use href="#truck"/>
       </svg>
     </div>
@@ -138,31 +138,44 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <radialGradient id="rim"><stop offset="0" stop-color="#e9edf1"/><stop offset="1" stop-color="#8a949f"/></radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3a4a"/><stop offset="1" stop-color="#0e151d"/></linearGradient>
+    <linearGradient id="tank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f4f7"/><stop offset="1" stop-color="#8f9aa6"/></linearGradient>
     <linearGradient id="cabg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f4f7"/><stop offset="1" stop-color="#9aa5b1"/></linearGradient>
     <linearGradient id="boxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e8ed"/><stop offset="1" stop-color="#9aa5b1"/></linearGradient>
-    <symbol id="truck" viewBox="0 0 640 190">
-      <ellipse cx="320" cy="177" rx="300" ry="9" fill="#000" opacity=".35"/>
-      <rect x="6" y="18" width="448" height="124" rx="8" fill="url(#boxg)" stroke="#c7cfd7"/>
-      <g opacity=".35" fill="#7d8996"><rect x="60" y="22" width="2" height="116"/><rect x="120" y="22" width="2" height="116"/><rect x="180" y="22" width="2" height="116"/><rect x="240" y="22" width="2" height="116"/><rect x="300" y="22" width="2" height="116"/><rect x="360" y="22" width="2" height="116"/><rect x="420" y="22" width="2" height="116"/></g>
-      <rect x="6" y="128" width="448" height="6" fill="#1d4ed8" opacity=".85"/>
+    <symbol id="truck" viewBox="0 0 900 240">
+      <ellipse cx="450" cy="216" rx="430" ry="9" fill="#000" opacity=".4"/>
+      <rect x="14" y="40" width="640" height="132" rx="7" fill="url(#boxg)" stroke="#aeb7c0"/>
+      <g stroke="#9aa5b1" stroke-opacity=".55"><path d="M14 50H654M14 160H654" stroke-width="2"/></g>
+      <g fill="#8d98a5" opacity=".28"><rect x="62" y="52" width="2" height="106"/><rect x="110" y="52" width="2" height="106"/><rect x="158" y="52" width="2" height="106"/><rect x="206" y="52" width="2" height="106"/><rect x="254" y="52" width="2" height="106"/><rect x="302" y="52" width="2" height="106"/><rect x="350" y="52" width="2" height="106"/><rect x="398" y="52" width="2" height="106"/><rect x="446" y="52" width="2" height="106"/><rect x="494" y="52" width="2" height="106"/><rect x="542" y="52" width="2" height="106"/><rect x="590" y="52" width="2" height="106"/><rect x="638" y="52" width="2" height="106"/></g>
+      <rect x="14" y="170" width="640" height="14" rx="3" fill="#3b434c"/>
+      <rect x="14" y="173" width="640" height="3" fill="#6c7782"/>
+      <rect x="14" y="120" width="640" height="4" fill="#1d4ed8" opacity=".0"/>
+      <rect x="10" y="62" width="9" height="30" rx="2" fill="#c0392b"/><rect x="10" y="100" width="9" height="12" rx="2" fill="#e8a33d"/>
       <g id="boxlogo">
-        <rect x="120" y="50" width="230" height="11" fill="#1d4ed8"/><rect x="120" y="100" width="230" height="11" fill="#1d4ed8"/>
-        <path d="M235 66l11 19h-22z M235 104l-11-19h22z" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
-        <text x="170" y="86" text-anchor="middle" font-family="Heebo,sans-serif" font-weight="900" font-size="20" fill="#1d4ed8">ארץ אחרת</text>
-        <text x="302" y="86" text-anchor="middle" font-family="Heebo,sans-serif" font-weight="900" font-size="20" fill="#1d4ed8">אין לי</text>
+        <rect x="340" y="76" width="260" height="13" fill="#1d4ed8"/><rect x="340" y="131" width="260" height="13" fill="#1d4ed8"/>
+        <path d="M470 91l12 21h-24z M470 130l-12-21h24z" fill="none" stroke="#1d4ed8" stroke-width="2.8"/>
+        <text x="548" y="118" text-anchor="middle" font-family="Heebo,sans-serif" font-weight="900" font-size="25" fill="#1d4ed8">אין לי</text>
+        <text x="392" y="118" text-anchor="middle" font-family="Heebo,sans-serif" font-weight="900" font-size="25" fill="#1d4ed8">ארץ אחרת</text>
       </g>
-      <rect x="454" y="128" width="30" height="14" fill="#20262c"/>
-      <path d="M484 142V62q0-8 8-8h46q10 0 16 8l38 44q6 6 6 14v22z" fill="url(#cabg)"/>
-      <path d="M502 64h36q6 0 10 5l28 32h-74z" fill="#10151a" opacity=".92"/>
-      <rect x="596" y="112" width="26" height="22" rx="3" fill="#e3e8ed" stroke="#9aa5b1"/>
-      <rect x="600" y="118" width="18" height="3" fill="#6c7782"/><rect x="600" y="124" width="18" height="3" fill="#6c7782"/>
-      <rect x="618" y="120" width="12" height="8" rx="2" fill="#fff4cf"/>
-      <rect x="484" y="138" width="150" height="10" rx="3" fill="#20262c"/>
-      <g class="wheel"><circle cx="100" cy="152" r="25" fill="#0b0d10"/><circle cx="100" cy="152" r="12" fill="#8b949e"/><circle cx="100" cy="152" r="4" fill="#0b0d10"/></g>
-      <g class="wheel"><circle cx="152" cy="152" r="25" fill="#0b0d10"/><circle cx="152" cy="152" r="12" fill="#8b949e"/><circle cx="152" cy="152" r="4" fill="#0b0d10"/></g>
-      <g class="wheel"><circle cx="204" cy="152" r="25" fill="#0b0d10"/><circle cx="204" cy="152" r="12" fill="#8b949e"/><circle cx="204" cy="152" r="4" fill="#0b0d10"/></g>
-      <g class="wheel"><circle cx="500" cy="152" r="25" fill="#0b0d10"/><circle cx="500" cy="152" r="12" fill="#8b949e"/><circle cx="500" cy="152" r="4" fill="#0b0d10"/></g>
-      <g class="wheel"><circle cx="560" cy="152" r="25" fill="#0b0d10"/><circle cx="560" cy="152" r="12" fill="#8b949e"/><circle cx="560" cy="152" r="4" fill="#0b0d10"/></g>
+      <g font-family="Heebo,sans-serif" fill="#2a3139" text-anchor="middle"><text x="200" y="100" font-weight="900" font-size="22">שמעון איטח ובניו</text><text x="200" y="124" font-weight="700" font-size="16">הובלות בע"מ</text></g>
+      <rect x="460" y="184" width="6" height="22" fill="#5c6670"/><rect x="480" y="184" width="6" height="22" fill="#5c6670"/>
+      <rect x="640" y="176" width="190" height="10" rx="3" fill="#2a3037"/>
+      <rect x="655" y="12" width="7" height="46" rx="3" fill="#c5ccd3"/>
+      <path d="M660 52V54q0-12 10-12h90q12 0 18 10l42 62q6 8 14 10l6 2V188H660z" fill="url(#cabg)" stroke="#8d98a5" stroke-width="1.5"/>
+      <path d="M668 40h86q10 0 14 6v8H668z" fill="url(#cabg)" stroke="#8d98a5"/>
+      <path d="M674 58h78q8 0 13 7l34 50h-125z" fill="url(#glass)" stroke="#3b434c" stroke-width="2"/>
+      <path d="M714 58v57" stroke="#3b434c" stroke-width="2"/>
+      <path d="M668 122h130" stroke="#8d98a5" stroke-width="1.6"/><path d="M730 122v62" stroke="#8d98a5" stroke-width="1.6"/>
+      <rect x="738" y="132" width="16" height="4" rx="2" fill="#6c7782"/>
+      <path d="M660 160h168v9H660z" fill="#1d4ed8" opacity=".9"/>
+      <rect x="822" y="128" width="12" height="46" rx="3" fill="#232a31"/><path d="M824 136h8M824 143h8M824 150h8M824 157h8" stroke="#6c7782" stroke-width="1.5"/>
+      <rect x="826" y="118" width="10" height="9" rx="2" fill="#fff4cf"/>
+      <rect x="818" y="176" width="22" height="12" rx="3" fill="#20262c"/>
+      <rect x="770" y="104" width="9" height="22" rx="3" fill="#20262c"/>
+      <rect x="682" y="164" width="72" height="26" rx="13" fill="url(#tank)" stroke="#8d98a5"/>
+      <rect x="640" y="176" width="190" height="4" fill="#12161a" opacity=".6"/>
+      <g class="wheel"><circle cx="90" cy="187" r="29" fill="#0b0d10"/><circle cx="90" cy="187" r="29" fill="none" stroke="#1d2126" stroke-width="3"/><circle cx="90" cy="187" r="16" fill="url(#rim)"/><circle cx="90" cy="187" r="6" fill="#323a42"/><circle cx="99.0" cy="187.0" r="1.8" fill="#4a525b"/><circle cx="92.8" cy="195.6" r="1.8" fill="#4a525b"/><circle cx="82.7" cy="192.3" r="1.8" fill="#4a525b"/><circle cx="82.7" cy="181.7" r="1.8" fill="#4a525b"/><circle cx="92.8" cy="178.4" r="1.8" fill="#4a525b"/></g><g class="wheel"><circle cx="142" cy="187" r="29" fill="#0b0d10"/><circle cx="142" cy="187" r="29" fill="none" stroke="#1d2126" stroke-width="3"/><circle cx="142" cy="187" r="16" fill="url(#rim)"/><circle cx="142" cy="187" r="6" fill="#323a42"/><circle cx="151.0" cy="187.0" r="1.8" fill="#4a525b"/><circle cx="144.8" cy="195.6" r="1.8" fill="#4a525b"/><circle cx="134.7" cy="192.3" r="1.8" fill="#4a525b"/><circle cx="134.7" cy="181.7" r="1.8" fill="#4a525b"/><circle cx="144.8" cy="178.4" r="1.8" fill="#4a525b"/></g><g class="wheel"><circle cx="194" cy="187" r="29" fill="#0b0d10"/><circle cx="194" cy="187" r="29" fill="none" stroke="#1d2126" stroke-width="3"/><circle cx="194" cy="187" r="16" fill="url(#rim)"/><circle cx="194" cy="187" r="6" fill="#323a42"/><circle cx="203.0" cy="187.0" r="1.8" fill="#4a525b"/><circle cx="196.8" cy="195.6" r="1.8" fill="#4a525b"/><circle cx="186.7" cy="192.3" r="1.8" fill="#4a525b"/><circle cx="186.7" cy="181.7" r="1.8" fill="#4a525b"/><circle cx="196.8" cy="178.4" r="1.8" fill="#4a525b"/></g><g class="wheel"><circle cx="700" cy="187" r="29" fill="#0b0d10"/><circle cx="700" cy="187" r="29" fill="none" stroke="#1d2126" stroke-width="3"/><circle cx="700" cy="187" r="16" fill="url(#rim)"/><circle cx="700" cy="187" r="6" fill="#323a42"/><circle cx="709.0" cy="187.0" r="1.8" fill="#4a525b"/><circle cx="702.8" cy="195.6" r="1.8" fill="#4a525b"/><circle cx="692.7" cy="192.3" r="1.8" fill="#4a525b"/><circle cx="692.7" cy="181.7" r="1.8" fill="#4a525b"/><circle cx="702.8" cy="178.4" r="1.8" fill="#4a525b"/></g><g class="wheel"><circle cx="752" cy="187" r="29" fill="#0b0d10"/><circle cx="752" cy="187" r="29" fill="none" stroke="#1d2126" stroke-width="3"/><circle cx="752" cy="187" r="16" fill="url(#rim)"/><circle cx="752" cy="187" r="6" fill="#323a42"/><circle cx="761.0" cy="187.0" r="1.8" fill="#4a525b"/><circle cx="754.8" cy="195.6" r="1.8" fill="#4a525b"/><circle cx="744.7" cy="192.3" r="1.8" fill="#4a525b"/><circle cx="744.7" cy="181.7" r="1.8" fill="#4a525b"/><circle cx="754.8" cy="178.4" r="1.8" fill="#4a525b"/></g><g class="wheel"><circle cx="832" cy="187" r="29" fill="#0b0d10"/><circle cx="832" cy="187" r="29" fill="none" stroke="#1d2126" stroke-width="3"/><circle cx="832" cy="187" r="16" fill="url(#rim)"/><circle cx="832" cy="187" r="6" fill="#323a42"/><circle cx="841.0" cy="187.0" r="1.8" fill="#4a525b"/><circle cx="834.8" cy="195.6" r="1.8" fill="#4a525b"/><circle cx="824.7" cy="192.3" r="1.8" fill="#4a525b"/><circle cx="824.7" cy="181.7" r="1.8" fill="#4a525b"/><circle cx="834.8" cy="178.4" r="1.8" fill="#4a525b"/></g>
     </symbol>
   </defs>
 </svg>
