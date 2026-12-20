@@ -24,7 +24,7 @@
 
   function heroP() { var w = document.getElementById("heroWrap"); if (!w) return 0; return Math.max(0, Math.min(1, (scrollY - w.offsetTop) / Math.max(1, w.offsetHeight - innerHeight))); }
   /* sky: sunrise -> day -> sunset -> moon, driven by scroll through the hero (eased per frame) */
-  var heroEl = document.getElementById("top"), wrapEl = document.getElementById("heroWrap"), sg = document.getElementById("sg"), sun = document.getElementById("sun"), moon = document.getElementById("moon"), tint = document.getElementById("tint"), stars = document.getElementById("stars"), land = document.querySelector(".land");
+  var heroEl = document.getElementById("top"), sceneEl = document.getElementById("scene"), sg = document.getElementById("sg"), sun = document.getElementById("sun"), moon = document.getElementById("moon"), tint = document.getElementById("tint"), stars = document.getElementById("stars"), land = document.querySelector(".land");
   if (heroEl && sg) {
     for (var si = 0; si < 46; si++) { var st = document.createElement("i"); st.style.left = (rnd(si + 1) * 100).toFixed(1) + "%"; st.style.top = (rnd(si + 77) * 52).toFixed(1) + "%"; st.style.opacity = (0.4 + rnd(si + 9) * 0.6).toFixed(2); stars.appendChild(st); }
     var KEYS = [[0, [43, 58, 107], [255, 154, 98]], [0.3, [47, 111, 194], [159, 212, 245]], [0.72, [58, 47, 107], [255, 106, 61]], [1, [6, 10, 31], [20, 32, 74]]];
@@ -35,7 +35,7 @@
       var k = 0; while (k < KEYS.length - 2 && p > KEYS[k + 1][0]) k++;
       var a = KEYS[k], b = KEYS[k + 1], t = Math.max(0, Math.min(1, (p - a[0]) / (b[0] - a[0])));
       sg.style.background = "linear-gradient(" + rgb(mix(a[1], b[1], t)) + "," + rgb(mix(a[2], b[2], t)) + ")";
-      var W = heroEl.offsetWidth, H = heroEl.offsetHeight, lr = land.getBoundingClientRect(), hr = heroEl.getBoundingClientRect(), horizon = lr.top - hr.top + lr.height * (150 / 360);
+      var W = sceneEl.offsetWidth, H = sceneEl.offsetHeight, lr = land.getBoundingClientRect(), hr = sceneEl.getBoundingClientRect(), horizon = lr.top - hr.top + lr.height * (150 / 360);
       var u = Math.min(1, p / 0.78), sx = W * (0.12 + 0.76 * u), sy = horizon + 30 - Math.sin(Math.PI * u) * (horizon - H * 0.2);
       sun.style.transform = "translate(" + sx.toFixed(0) + "px," + sy.toFixed(0) + "px)"; sun.style.opacity = String(Math.max(0, Math.min(1, (0.84 - p) / 0.1)));
       var m = Math.max(0, Math.min(1, (p - 0.78) / 0.22)), mx = W * (0.3 + 0.28 * m), my = horizon + 20 - m * (horizon - H * 0.22);
