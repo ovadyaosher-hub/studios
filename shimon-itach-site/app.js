@@ -23,7 +23,7 @@
 
   var truck = document.querySelector(".truck.photo");
   if (truck && !reduce) {
-    var ttick = false, drive = function () { ttick = false; var tx = Math.min(scrollY * (innerWidth < 700 ? 1.3 : 1.5), innerWidth * 1.05); truck.style.setProperty("--tx", tx.toFixed(0) + "px"); };
+    var ttick = false, drive = function () { ttick = false; var tx = Math.min(scrollY * (innerWidth < 700 ? 0.5 : 0.55), innerWidth * 0.6); truck.style.setProperty("--tx", tx.toFixed(0) + "px"); };
     addEventListener("scroll", function () { if (!ttick) { ttick = true; requestAnimationFrame(drive); } }, { passive: true }); drive();
   }
 
