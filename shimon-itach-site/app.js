@@ -65,9 +65,10 @@
   if (truck && !reduce) {
     /* waits until the truck is about mid-screen, then drives; leaves the right edge exactly as it leaves the top of the screen; eased every frame so it never looks choppy */
     var cur = 0, target = 0, running = false, geo = null, tw = innerWidth;
-    var aim = function () { geo = { dist: innerWidth * 0.97 + 24 }; var p = Math.max(0, Math.min(1, (heroP() - 0.06) / 0.94)); target = p * geo.dist; if (!running) { running = true; requestAnimationFrame(step); } };
+    /* the truck waits (rising with the page) until it is about mid-screen, then drives; it leaves the right edge as it leaves the top */
+    var aim = function () { if (!geo) { var r = truck.getBoundingClientRect(), c0 = r.top + scrollY + r.height / 2, st = Math.max(0, c0 - VH() * 0.5); geo = { dist: innerWidth * 0.97 + 24, start: st, end: st + 420 }; } var p = Math.max(0, Math.min(1, (scrollY - geo.start) / (geo.end - geo.start))); target = p * geo.dist; if (!running) { running = true; requestAnimationFrame(step); } };
     var step = function () { cur += (target - cur) * 0.12; if (Math.abs(target - cur) < 0.4) { cur = target; running = false; } truck.style.setProperty("--tx", cur.toFixed(1) + "px"); if (running) requestAnimationFrame(step); };
-    addEventListener("scroll", aim, { passive: true }); addEventListener("resize", function () { if (innerWidth !== tw) { tw = innerWidth; aim(); } }); window.addEventListener("load", aim); aim();
+    addEventListener("scroll", aim, { passive: true }); addEventListener("resize", function () { if (innerWidth !== tw) { tw = innerWidth; geo = null; aim(); } }); window.addEventListener("load", function () { geo = null; aim(); }); aim();
   }
 
   /* dock: the blue pill follows the section in view, and the visitor's click */
