@@ -4,6 +4,9 @@
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var CFG = window.SITE_CONFIG || { whatsapp: "" };
   if (!location.hash) { try { history.scrollRestoration = "manual"; } catch (e) {} scrollTo(0, 0); }
+  var vhProbe = document.createElement("div"); vhProbe.style.cssText = "position:fixed;left:0;top:0;width:0;height:100svh;pointer-events:none;visibility:hidden"; document.body.appendChild(vhProbe);
+  var VH = function () { return vhProbe.offsetHeight || innerHeight; };
+  var lastW = innerWidth; var widthChanged = function () { if (innerWidth !== lastW) { lastW = innerWidth; return true; } return false; };
   var steps = [["איסוף.", "מגיעים אליכם בשעה שקבענו."], ["העמסה.", "קשירה ובדיקה לפני שיוצאים."], ["דרך.", "עדכון בדרך, בלי שתצטרכו לשאול."], ["מסירה.", "נמסר, מתועד, ונסגר."]];
   var route = document.getElementById("route"), p = document.getElementById("path"), on = document.getElementById("path-on"), mini = document.getElementById("mini");
   var stops = [].slice.call(document.querySelectorAll(".stop")), tt = document.getElementById("route-title"), ts = document.getElementById("route-sub");
@@ -19,7 +22,7 @@
   }
   if (route && !reduce) {
     var tick = false;
-    var upd = function () { tick = false; var top = tt.getBoundingClientRect().top, from = innerHeight * 0.95, to = 90; setRoute(Math.max(0, Math.min(1, (from - top) / (from - to)))); };
+    var upd = function () { tick = false; var top = tt.getBoundingClientRect().top, from = VH() * 0.95, to = 90; setRoute(Math.max(0, Math.min(1, (from - top) / (from - to)))); };
     addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true }); addEventListener("resize", upd); upd();
   } else setRoute(1);
 
@@ -27,12 +30,12 @@
   var heroEnd = 400;
   function measureHero() { var sc = document.getElementById("scene"), ld = document.querySelector(".land"); if (!sc || !ld) return; var lr = ld.getBoundingClientRect(); heroEnd = Math.max(250, lr.top + scrollY + lr.height * (150 / 360) - 90); document.documentElement.dataset.heroEnd = String(Math.round(heroEnd)); }
   function heroP() { return Math.max(0, Math.min(1, scrollY / heroEnd)); }
-  addEventListener("resize", measureHero); addEventListener("load", measureHero); measureHero();
+  addEventListener("resize", function () { if (widthChanged()) measureHero(); }); addEventListener("load", measureHero); measureHero();
   /* sky: sunrise -> day -> sunset -> moon, driven by scroll through the hero (eased per frame) */
   var heroEl = document.getElementById("top"), sceneEl = document.getElementById("scene"), sg = document.getElementById("sg"), sun = document.getElementById("sun"), tint = document.getElementById("tint"), land = document.querySelector(".land");
   if (heroEl && sg) {
     var layers = [].slice.call(sg.children);
-    var cp = 0, tp = 0, srun = false;
+    var cp = 0, tp = 0, srun = false, sw = innerWidth;
     var paint = function (p) {
       var o0 = p < 0.35 ? 1 - p / 0.35 : 0, o1 = p < 0.35 ? p / 0.35 : p < 0.85 ? 1 - (p - 0.35) / 0.5 : 0, o2 = p < 0.35 ? 0 : p < 0.85 ? (p - 0.35) / 0.5 : 1;
       layers[0].style.opacity = o0.toFixed(3); layers[1].style.opacity = o1.toFixed(3); layers[2].style.opacity = o2.toFixed(3);
@@ -43,22 +46,22 @@
     };
     var sstep = function () { cp += (tp - cp) * 0.12; if (Math.abs(tp - cp) < 0.0008) { cp = tp; srun = false; } paint(cp); if (srun) requestAnimationFrame(sstep); };
     var saim = function () { tp = reduce ? 0.35 : heroP(); if (!srun) { srun = true; requestAnimationFrame(sstep); } };
-    addEventListener("scroll", saim, { passive: true }); addEventListener("resize", saim); addEventListener("load", saim); saim();
+    addEventListener("scroll", saim, { passive: true }); addEventListener("resize", function () { if (innerWidth !== sw) { sw = innerWidth; saim(); } }); addEventListener("load", saim); saim();
   }
 
   var truck = document.querySelector(".truck.photo");
   if (truck && !reduce) {
     /* waits until the truck is about mid-screen, then drives; leaves the right edge exactly as it leaves the top of the screen; eased every frame so it never looks choppy */
-    var cur = 0, target = 0, running = false, geo = null;
+    var cur = 0, target = 0, running = false, geo = null, tw = innerWidth;
     var aim = function () { geo = { dist: innerWidth * 0.97 + 24 }; var p = Math.max(0, Math.min(1, (heroP() - 0.06) / 0.94)); target = p * geo.dist; if (!running) { running = true; requestAnimationFrame(step); } };
     var step = function () { cur += (target - cur) * 0.12; if (Math.abs(target - cur) < 0.4) { cur = target; running = false; } truck.style.setProperty("--tx", cur.toFixed(1) + "px"); if (running) requestAnimationFrame(step); };
-    addEventListener("scroll", aim, { passive: true }); addEventListener("resize", aim); window.addEventListener("load", aim); aim();
+    addEventListener("scroll", aim, { passive: true }); addEventListener("resize", function () { if (innerWidth !== tw) { tw = innerWidth; aim(); } }); window.addEventListener("load", aim); aim();
   }
 
   /* dock: the blue pill follows the section in view, and the visitor's click */
   var dockLinks = [].slice.call(document.querySelectorAll(".dock a[data-s]")), dockSecs = dockLinks.map(function (a) { return document.getElementById(a.dataset.s); });
   var setDock = function (id) { dockLinks.forEach(function (a) { a.classList.toggle("on", a.dataset.s === id); }); };
-  var dtick = false, lockUntil = 0, spy = function () { dtick = false; if (Date.now() < lockUntil) return; var mid = innerHeight * 0.45, cur = null; dockSecs.forEach(function (s) { if (!s) return; var r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) cur = s.id; }); setDock(cur); };
+  var dtick = false, lockUntil = 0, spy = function () { dtick = false; if (Date.now() < lockUntil) return; var mid = VH() * 0.45, cur = null; dockSecs.forEach(function (s) { if (!s) return; var r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) cur = s.id; }); setDock(cur); };
   addEventListener("scroll", function () { if (!dtick) { dtick = true; requestAnimationFrame(spy); } }, { passive: true }); spy();
   dockLinks.forEach(function (a) { a.addEventListener("click", function () { setDock(a.dataset.s); lockUntil = Date.now() + 1200; setTimeout(spy, 1250); }); });
 
