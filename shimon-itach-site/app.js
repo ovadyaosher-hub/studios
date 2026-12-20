@@ -21,11 +21,14 @@
     addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true }); addEventListener("resize", upd); upd();
   } else setRoute(1);
 
-  var truck = document.querySelector(".truck.photo"), hero = document.getElementById("top");
-  if (truck && hero && !reduce) {
-    /* in frame for the whole time the hero is on screen; leaves the right edge exactly as the hero leaves the viewport; comes back when scrolling up */
-    var ttick = false, drive = function () { ttick = false; var p = Math.max(0, Math.min(1, scrollY / hero.offsetHeight)); truck.style.setProperty("--tx", (p * (innerWidth * 0.97 + 24)).toFixed(0) + "px"); };
-    addEventListener("scroll", function () { if (!ttick) { ttick = true; requestAnimationFrame(drive); } }, { passive: true }); addEventListener("resize", drive); drive();
+  var truck = document.querySelector(".truck.photo");
+  if (truck && !reduce) {
+    /* waits until the truck is about mid-screen, then drives; leaves the right edge exactly as it leaves the top of the screen; eased every frame so it never looks choppy */
+    var cur = 0, target = 0, running = false, geo = null;
+    var measure = function () { var prev = truck.style.getPropertyValue("--tx"); truck.style.setProperty("--tx", "0px"); var r = truck.getBoundingClientRect(), center = r.top + scrollY + r.height / 2; truck.style.setProperty("--tx", prev || "0px"); geo = { start: center - innerHeight * 0.55, end: center + r.height / 2, dist: innerWidth * 0.97 + 24 }; };
+    var aim = function () { if (!geo) measure(); var p = Math.max(0, Math.min(1, (scrollY - geo.start) / Math.max(1, geo.end - geo.start))); target = p * geo.dist; if (!running) { running = true; requestAnimationFrame(step); } };
+    var step = function () { cur += (target - cur) * 0.12; if (Math.abs(target - cur) < 0.4) { cur = target; running = false; } truck.style.setProperty("--tx", cur.toFixed(1) + "px"); if (running) requestAnimationFrame(step); };
+    addEventListener("scroll", aim, { passive: true }); addEventListener("resize", function () { geo = null; aim(); }); window.addEventListener("load", function () { geo = null; aim(); }); aim();
   }
 
   var rv = [].slice.call(document.querySelectorAll(".r"));
