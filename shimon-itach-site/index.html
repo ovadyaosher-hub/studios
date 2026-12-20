@@ -21,8 +21,33 @@
 </header>
 
 <main id="main">
-  <section class="hero" id="top">
-    <div class="sky" aria-hidden="true"></div>
+  <div class="hero-wrap" id="heroWrap"><section class="hero" id="top">
+    <div class="sky" aria-hidden="true">
+      <div class="sg" id="sg"></div><div class="stars" id="stars"></div>
+      <div class="orb sun" id="sun"></div><div class="orb moon" id="moon"></div>
+      <svg class="land" viewBox="0 0 1600 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="gSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bb8e6"/><stop offset="1" stop-color="#1d6fa8"/></linearGradient>
+          <linearGradient id="gDune" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0cf98"/><stop offset="1" stop-color="#d4a15f"/></linearGradient>
+          <linearGradient id="gDune2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2b676"/><stop offset="1" stop-color="#bf8a4c"/></linearGradient>
+          <linearGradient id="gHillA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc66a"/><stop offset="1" stop-color="#5f9650"/></linearGradient>
+          <linearGradient id="gHillB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d484"/><stop offset="1" stop-color="#83ad58"/></linearGradient>
+          <g id="palm"><path d="M0 0Q5 -28 0 -58" fill="none" stroke="#7a5a3a" stroke-width="4" stroke-linecap="round"/><g fill="#4f8a3c"><path d="M0 -58q-30 -6 -42 14q24 -14 42 -14z"/><path d="M0 -58q30 -6 42 14q-24 -14 -42 -14z"/><path d="M0 -58q-18 -24 -40 -22q26 2 40 22z"/><path d="M0 -58q18 -24 40 -22q-26 2 -40 22z"/><path d="M0 -58q-4 -26 -2 -34q8 14 2 34z"/></g></g>
+        </defs>
+        <path d="M1040 150H1600V360H1040Q1018 250 1040 150Z" fill="url(#gSea)"/>
+        <g stroke="#fff" stroke-opacity=".55" stroke-width="2" fill="none" stroke-linecap="round"><path d="M1120 200q14 -6 28 0t28 0"/><path d="M1260 232q14 -6 28 0t28 0"/><path d="M1400 196q14 -6 28 0t28 0"/><path d="M1500 262q14 -6 28 0t28 0"/><path d="M1170 280q14 -6 28 0t28 0"/></g>
+        <g transform="translate(1390 184)"><path d="M-22 0h44l-8 10h-28z" fill="#fff"/><path d="M0 -4V-46L22 -4z" fill="#fff"/><path d="M-3 -4V-34L-18 -4z" fill="#f4dfb8"/></g>
+        <path d="M980 360Q1030 250 1018 180Q1060 260 1100 360Z" fill="#f1dfb0"/>
+        <path d="M0 230V150L60 100L120 132L200 72L290 140L370 104L470 150L600 228V230Z" fill="#b78a6a" opacity=".8"/><path d="M0 230V170L90 128L170 158L260 112L340 160L440 140L560 226V230Z" fill="#c79a78" opacity=".9"/>
+        <path d="M430 360V210Q610 150 790 192T1130 205V360Z" fill="url(#gHillB)"/><path d="M880 360V214Q980 136 1056 152Q1096 168 1110 230V360Z" fill="url(#gHillB)"/><path d="M1000 214Q1050 170 1090 200" fill="none" stroke="#6e9a45" stroke-opacity=".4" stroke-width="2"/>
+        <path d="M470 360V252Q690 190 890 236T1170 244V360Z" fill="url(#gHillA)"/>
+        <g stroke="#6e9a45" stroke-opacity=".45" stroke-width="2" fill="none"><path d="M520 306Q700 262 900 296"/><path d="M560 330Q720 290 930 322"/><path d="M600 286Q760 246 960 272"/></g>
+        <path d="M0 360V212Q90 162 200 205T420 196T620 218V360Z" fill="url(#gDune)"/>
+        <path d="M0 360V268Q140 218 280 258T600 252V360Z" fill="url(#gDune2)"/>
+        <g fill="#7a5a3a"><use href="#palm" x="690" y="236"/><use href="#palm" x="745" y="246"/><use href="#palm" x="1040" y="250"/></g>
+      </svg>
+      <div class="tint" id="tint"></div>
+    </div>
     <div class="hero-copy">
       <p class="kicker">הובלות ולוגיסטיקה, יבנה</p>
       <h1>מה שצריך<br>להגיע, <em>מגיע.</em></h1>
@@ -37,7 +62,7 @@
       <img class="truck drive photo" src="img/truck-designed.png" alt="משאית של שמעון איטח ובניו עם דגל ישראל" width="1218" height="315">
     </div>
     <a class="cue" href="#route" aria-label="גלילה"><span></span></a>
-  </section>
+  </section></div>
 
   <div class="strip" role="note" aria-label="נוסעים כחול לבן ותמיד בזמן"><div class="strip-track" aria-hidden="true"><span>נוסעים כחול לבן ותמיד בזמן</span><span>נוסעים כחול לבן ותמיד בזמן</span><span>נוסעים כחול לבן ותמיד בזמן</span><span>נוסעים כחול לבן ותמיד בזמן</span><span>נוסעים כחול לבן ותמיד בזמן</span><span>נוסעים כחול לבן ותמיד בזמן</span><span>נוסעים כחול לבן ותמיד בזמן</span><span>נוסעים כחול לבן ותמיד בזמן</span><span>נוסעים כחול לבן ותמיד בזמן</span><span>נוסעים כחול לבן ותמיד בזמן</span><span>נוסעים כחול לבן ותמיד בזמן</span><span>נוסעים כחול לבן ותמיד בזמן</span></div></div>
 
