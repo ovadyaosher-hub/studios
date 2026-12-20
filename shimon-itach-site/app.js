@@ -30,19 +30,15 @@
   /* sky: sunrise -> day -> sunset -> moon, driven by scroll through the hero (eased per frame) */
   var heroEl = document.getElementById("top"), sceneEl = document.getElementById("scene"), sg = document.getElementById("sg"), sun = document.getElementById("sun"), tint = document.getElementById("tint"), land = document.querySelector(".land");
   if (heroEl && sg) {
-    var KEYS = [[0, [43, 58, 107], [255, 154, 98]], [0.35, [47, 111, 194], [159, 212, 245]], [0.85, [58, 47, 107], [255, 106, 61]], [1, [36, 26, 74], [236, 84, 52]]];
-    var mix = function (a, b, t) { return a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }); };
-    var rgb = function (c) { return "rgb(" + c.join(",") + ")"; };
+    var layers = [].slice.call(sg.children);
     var cp = 0, tp = 0, srun = false;
     var paint = function (p) {
-      var k = 0; while (k < KEYS.length - 2 && p > KEYS[k + 1][0]) k++;
-      var a = KEYS[k], b = KEYS[k + 1], t = Math.max(0, Math.min(1, (p - a[0]) / (b[0] - a[0])));
-      sg.style.background = "linear-gradient(" + rgb(mix(a[1], b[1], t)) + "," + rgb(mix(a[2], b[2], t)) + ")";
+      var o0 = p < 0.35 ? 1 - p / 0.35 : 0, o1 = p < 0.35 ? p / 0.35 : p < 0.85 ? 1 - (p - 0.35) / 0.5 : 0, o2 = p < 0.35 ? 0 : p < 0.85 ? (p - 0.35) / 0.5 : 1;
+      layers[0].style.opacity = o0.toFixed(3); layers[1].style.opacity = o1.toFixed(3); layers[2].style.opacity = o2.toFixed(3);
       var W = sceneEl.offsetWidth, H = sceneEl.offsetHeight, lr = land.getBoundingClientRect(), hr = sceneEl.getBoundingClientRect(), horizon = lr.top - hr.top + lr.height * (150 / 360);
       var sx = W * (0.12 + 0.76 * p), sy = horizon + 34 - Math.sin(Math.PI * p) * (horizon + 34 - H * 0.2);
-      sun.style.transform = "translate(" + sx.toFixed(0) + "px," + sy.toFixed(0) + "px)";
-      var warm = Math.max(0, (p - 0.6) / 0.4) * 0.22 + Math.max(0, 1 - p / 0.12) * 0.12;
-      tint.style.background = "rgba(255,120,40," + warm.toFixed(2) + ")";
+      sun.style.transform = "translate3d(" + sx.toFixed(0) + "px," + sy.toFixed(0) + "px,0)";
+      tint.style.opacity = (Math.max(0, (p - 0.6) / 0.4) + Math.max(0, 1 - p / 0.12) * 0.55).toFixed(2);
     };
     var sstep = function () { cp += (tp - cp) * 0.12; if (Math.abs(tp - cp) < 0.0008) { cp = tp; srun = false; } paint(cp); if (srun) requestAnimationFrame(sstep); };
     var saim = function () { tp = reduce ? 0.35 : heroP(); if (!srun) { srun = true; requestAnimationFrame(sstep); } };
