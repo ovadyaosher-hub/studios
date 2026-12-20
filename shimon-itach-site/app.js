@@ -22,7 +22,11 @@
     addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true }); addEventListener("resize", upd); upd();
   } else setRoute(1);
 
-  function heroP() { var w = document.getElementById("heroWrap"); if (!w) return 0; return Math.max(0, Math.min(1, (scrollY - w.offsetTop) / Math.max(1, w.offsetHeight - innerHeight))); }
+  /* progress 0..1 of the normal page scroll: from the top until the horizon of the scene is near the top of the screen (the page scrolls normally, nothing is pinned) */
+  var heroEnd = 400;
+  function measureHero() { var sc = document.getElementById("scene"), ld = document.querySelector(".land"); if (!sc || !ld) return; var lr = ld.getBoundingClientRect(); heroEnd = Math.max(250, lr.top + scrollY + lr.height * (150 / 360) - 90); document.documentElement.dataset.heroEnd = String(Math.round(heroEnd)); }
+  function heroP() { return Math.max(0, Math.min(1, scrollY / heroEnd)); }
+  addEventListener("resize", measureHero); addEventListener("load", measureHero); measureHero();
   /* sky: sunrise -> day -> sunset -> moon, driven by scroll through the hero (eased per frame) */
   var heroEl = document.getElementById("top"), sceneEl = document.getElementById("scene"), sg = document.getElementById("sg"), sun = document.getElementById("sun"), tint = document.getElementById("tint"), land = document.querySelector(".land");
   if (heroEl && sg) {
