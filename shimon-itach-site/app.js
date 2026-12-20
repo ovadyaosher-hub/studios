@@ -21,10 +21,11 @@
     addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true }); addEventListener("resize", upd); upd();
   } else setRoute(1);
 
-  var truck = document.querySelector(".truck.photo");
-  if (truck && !reduce) {
-    var ttick = false, drive = function () { ttick = false; var tx = Math.min(scrollY * (innerWidth < 700 ? 0.5 : 0.55), innerWidth * 0.6); truck.style.setProperty("--tx", tx.toFixed(0) + "px"); };
-    addEventListener("scroll", function () { if (!ttick) { ttick = true; requestAnimationFrame(drive); } }, { passive: true }); drive();
+  var truck = document.querySelector(".truck.photo"), hero = document.getElementById("top");
+  if (truck && hero && !reduce) {
+    /* in frame for the whole time the hero is on screen; leaves the right edge exactly as the hero leaves the viewport; comes back when scrolling up */
+    var ttick = false, drive = function () { ttick = false; var p = Math.max(0, Math.min(1, scrollY / hero.offsetHeight)); truck.style.setProperty("--tx", (p * (innerWidth * 0.97 + 24)).toFixed(0) + "px"); };
+    addEventListener("scroll", function () { if (!ttick) { ttick = true; requestAnimationFrame(drive); } }, { passive: true }); addEventListener("resize", drive); drive();
   }
 
   var rv = [].slice.call(document.querySelectorAll(".r"));
