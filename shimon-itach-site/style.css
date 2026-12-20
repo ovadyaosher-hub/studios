@@ -86,10 +86,12 @@ h1 em { font-style:normal; color:var(--amber); }
 .strip-track { display:flex; gap:2.4rem; width:max-content; animation:mq 26s linear infinite; font-weight:900; font-size:1.6rem; }
 .strip-track span::after { content:"  /"; margin-inline-start:2.4rem; opacity:.4; }
 @keyframes mq { from{transform:translateX(0)} to{transform:translateX(50%)} }
-.route { height:340vh; position:relative; }
-.route-pin { position:sticky; top:0; height:100svh; display:grid; align-content:center; padding:1.2rem; background:linear-gradient(var(--bg),var(--bg2)); }
-.route-pin h2 { font-size:clamp(2.6rem,10vw,5rem); line-height:1; margin:0 0 .3rem; font-weight:900; }
-.route-sub { color:#c9d0d7; font-size:1.15rem; margin:0 0 1rem; }
+.route { position:relative; }
+.route-pin { display:grid; gap:1rem 2rem; align-items:center; padding:3rem 1.2rem; background:linear-gradient(var(--bg),var(--bg2)); max-width:1100px; margin:0 auto; }
+.route-text { min-width:0; }
+@media (min-width:900px) { .route-pin { grid-template-columns:1fr 1.3fr; } }
+.route-pin h2 { font-size:clamp(2.2rem,8vw,3.6rem); line-height:1; margin:0 0 .3rem; font-weight:900; }
+.route-sub { color:#c9d0d7; font-size:1.1rem; margin:0 0 .6rem; }
 .map { width:min(100%,900px); margin:0 auto; }
 .map svg { width:100%; height:auto; overflow:visible; }
 .grid path { stroke:#1d232a; stroke-width:1; fill:none; }
@@ -137,5 +139,4 @@ fieldset { border:0; padding:0; margin:0; }
   html { scroll-behavior:auto; }
   .truck.drive, .lines, .wheel, .strip-track, .cue span, .sky { animation:none !important; }
   .r { opacity:1; transform:none; transition:none; }
-  .route { height:auto; } .route-pin { position:static; height:auto; padding:3rem 1.2rem; }
 }

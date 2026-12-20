@@ -17,7 +17,7 @@
   }
   if (route && !reduce) {
     var tick = false;
-    var upd = function () { tick = false; var total = route.offsetHeight - innerHeight, y = (scrollY - route.offsetTop) / total; setRoute(Math.max(0, Math.min(1, y))); };
+    var upd = function () { tick = false; var r = route.getBoundingClientRect(), p = (innerHeight * 0.85 - r.top) / (r.height * 0.9); setRoute(Math.max(0, Math.min(1, p))); };
     addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true }); addEventListener("resize", upd); upd();
   } else setRoute(1);
 
