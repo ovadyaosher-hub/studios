@@ -100,7 +100,7 @@ img.truck.photo { animation:enter 1.8s var(--ease) both; height:auto; filter:dro
 .strip-track { display:flex; gap:2.4rem; width:max-content; animation:mq 50s linear infinite; font-weight:900; font-size:1.6rem; will-change:transform; transform:translate3d(0,0,0); backface-visibility:hidden; }
 .strip-track span { direction:rtl; unicode-bidi:isolate; white-space:nowrap; }
 .strip-track span::after { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:currentColor; opacity:.45; margin-inline:2.4rem 0; vertical-align:middle; }
-@keyframes mq { from { transform:translate3d(0,0,0); } to { transform:translate3d(-50%,0,0); } }
+@keyframes mq { from { transform:translate3d(-50%,0,0); } to { transform:translate3d(0,0,0); } }
 .route { position:relative; }
 .route-pin { display:grid; gap:1rem 2rem; align-items:center; padding:3rem 1.2rem; background:linear-gradient(var(--bg),var(--bg2)); max-width:1100px; margin:0 auto; }
 .route-text { min-width:0; }
