@@ -3,6 +3,7 @@
   function rnd(i) { var x = Math.sin(i * 91.7 + 3) * 10000; return x - Math.floor(x); }
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var CFG = window.SITE_CONFIG || { whatsapp: "" };
+  if (!location.hash) { try { history.scrollRestoration = "manual"; } catch (e) {} scrollTo(0, 0); }
   var steps = [["איסוף.", "מגיעים אליכם בשעה שקבענו."], ["העמסה.", "קשירה ובדיקה לפני שיוצאים."], ["דרך.", "עדכון בדרך, בלי שתצטרכו לשאול."], ["מסירה.", "נמסר, מתועד, ונסגר."]];
   var route = document.getElementById("route"), p = document.getElementById("path"), on = document.getElementById("path-on"), mini = document.getElementById("mini");
   var stops = [].slice.call(document.querySelectorAll(".stop")), tt = document.getElementById("route-title"), ts = document.getElementById("route-sub");
@@ -53,6 +54,13 @@
     var step = function () { cur += (target - cur) * 0.12; if (Math.abs(target - cur) < 0.4) { cur = target; running = false; } truck.style.setProperty("--tx", cur.toFixed(1) + "px"); if (running) requestAnimationFrame(step); };
     addEventListener("scroll", aim, { passive: true }); addEventListener("resize", aim); window.addEventListener("load", aim); aim();
   }
+
+  /* dock: the blue pill follows the section in view, and the visitor's click */
+  var dockLinks = [].slice.call(document.querySelectorAll(".dock a[data-s]")), dockSecs = dockLinks.map(function (a) { return document.getElementById(a.dataset.s); });
+  var setDock = function (id) { dockLinks.forEach(function (a) { a.classList.toggle("on", a.dataset.s === id); }); };
+  var dtick = false, lockUntil = 0, spy = function () { dtick = false; if (Date.now() < lockUntil) return; var mid = innerHeight * 0.45, cur = null; dockSecs.forEach(function (s) { if (!s) return; var r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) cur = s.id; }); setDock(cur); };
+  addEventListener("scroll", function () { if (!dtick) { dtick = true; requestAnimationFrame(spy); } }, { passive: true }); spy();
+  dockLinks.forEach(function (a) { a.addEventListener("click", function () { setDock(a.dataset.s); lockUntil = Date.now() + 1200; setTimeout(spy, 1250); }); });
 
   var rv = [].slice.call(document.querySelectorAll(".r"));
   if ("IntersectionObserver" in window && !reduce) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: .12 }); rv.forEach(function (x) { io.observe(x); }); }
