@@ -75,7 +75,7 @@ h1 em { font-style:normal; color:var(--amber); }
 @keyframes lines { to { background-position:-130px 0; } }
 .truck { position:absolute; bottom:5.6rem; width:min(96vw,900px); left:50%; margin-left:calc(min(96vw,900px) / -2); height:auto; filter:drop-shadow(0 18px 24px #000a); }
 .truck.drive { animation:enter 1.8s var(--ease) both, bob 1.6s ease-in-out 1.8s infinite; }
-img.truck.photo { height:auto; filter:drop-shadow(0 22px 22px #000c); -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%); mask-image:linear-gradient(90deg,transparent 0,#000 7%); width:min(94vw,780px); margin-left:calc(min(94vw,780px) / -2); bottom:5rem; }
+img.truck.photo { height:auto; filter:drop-shadow(0 22px 22px #000c); -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%); mask-image:linear-gradient(90deg,transparent 0,#000 7%); width:min(94vw,780px); left:3vw; margin-left:0; bottom:5rem; translate:var(--tx,0px) 0; will-change:translate; }
 @keyframes enter { from { transform:translateX(-120vw); } to { transform:translateX(0); } }
 @keyframes bob { 0%,100% { translate:0 0; } 50% { translate:0 -2px; } }
 .wheel { transform-box:fill-box; transform-origin:center; animation:spin .5s linear infinite; }

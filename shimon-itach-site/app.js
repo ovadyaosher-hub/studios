@@ -21,6 +21,12 @@
     addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true }); addEventListener("resize", upd); upd();
   } else setRoute(1);
 
+  var truck = document.querySelector(".truck.photo");
+  if (truck && !reduce) {
+    var ttick = false, drive = function () { ttick = false; var tx = Math.min(scrollY * (innerWidth < 700 ? 1.3 : 1.5), innerWidth * 1.05); truck.style.setProperty("--tx", tx.toFixed(0) + "px"); };
+    addEventListener("scroll", function () { if (!ttick) { ttick = true; requestAnimationFrame(drive); } }, { passive: true }); drive();
+  }
+
   var rv = [].slice.call(document.querySelectorAll(".r"));
   if ("IntersectionObserver" in window && !reduce) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: .12 }); rv.forEach(function (x) { io.observe(x); }); }
   else rv.forEach(function (x) { x.classList.add("in"); });
