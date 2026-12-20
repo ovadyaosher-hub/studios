@@ -85,7 +85,7 @@ img.truck.photo { animation:enter 1.8s var(--ease) both; height:auto; filter:dro
 @keyframes cue { 0%{opacity:0;transform:translateY(0)} 40%{opacity:1} 100%{opacity:0;transform:translateY(14px)} }
 .strip { overflow:hidden; background:var(--amber2); color:#fff; padding:.9rem 0; }
 .strip-track { display:flex; gap:2.4rem; width:max-content; animation:mq 70s linear infinite; font-weight:900; font-size:1.6rem; }
-.strip-track span::after { content:"✡"; margin-inline-start:2.4rem; opacity:.55; }
+.strip-track span::after { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:currentColor; opacity:.45; margin-inline:2.4rem 0; vertical-align:middle; }
 @keyframes mq { from{transform:translateX(0)} to{transform:translateX(50%)} }
 .route { position:relative; }
 .route-pin { display:grid; gap:1rem 2rem; align-items:center; padding:3rem 1.2rem; background:linear-gradient(var(--bg),var(--bg2)); max-width:1100px; margin:0 auto; }
