@@ -7,6 +7,18 @@
   var vhProbe = document.createElement("div"); vhProbe.style.cssText = "position:fixed;left:0;top:0;width:0;height:100svh;pointer-events:none;visibility:hidden"; document.body.appendChild(vhProbe);
   var VH = function () { return vhProbe.offsetHeight || innerHeight; };
   var lastW = innerWidth; var widthChanged = function () { if (innerWidth !== lastW) { lastW = innerWidth; return true; } return false; };
+  /* slogan strip: only as many copies as needed to cover the screen plus one tile (keeps the animated layer small, which iOS needs), one tile per loop */
+  var stripTrack = document.getElementById("strip-track");
+  function buildStrip() {
+    if (!stripTrack) return;
+    var first = stripTrack.firstElementChild.cloneNode(true); stripTrack.innerHTML = ""; stripTrack.appendChild(first);
+    var tile = first.getBoundingClientRect().width; if (!tile) return;
+    var copies = Math.ceil(innerWidth / tile) + 2; for (var i = 1; i < copies; i++) stripTrack.appendChild(first.cloneNode(true));
+    stripTrack.style.setProperty("--tile", tile.toFixed(2) + "px"); stripTrack.style.setProperty("--dur", (tile / 55).toFixed(2) + "s");
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildStrip); else addEventListener("load", buildStrip);
+  buildStrip();
+  var stripW = innerWidth; addEventListener("resize", function () { if (innerWidth !== stripW) { stripW = innerWidth; buildStrip(); } });
   var steps = [["איסוף.", "מגיעים אליכם בשעה שקבענו."], ["העמסה.", "קשירה ובדיקה לפני שיוצאים."], ["דרך.", "עדכון בדרך, בלי שתצטרכו לשאול."], ["מסירה.", "נמסר, מתועד, ונסגר."]];
   var route = document.getElementById("route"), p = document.getElementById("path"), on = document.getElementById("path-on"), mini = document.getElementById("mini");
   var stops = [].slice.call(document.querySelectorAll(".stop")), tt = document.getElementById("route-title"), ts = document.getElementById("route-sub");
