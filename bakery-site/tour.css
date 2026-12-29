@@ -11,11 +11,10 @@
 body.tour { background: none; }
 html:has(body.tour) { background: var(--espresso); }
 body.tour main { --ink: #fff; --ink2: rgba(255,255,255,.82); --accent: #ffab73; color: #fff; }
-body.tour .hero { background: none; margin-bottom: 70svh; }
+body.tour .hero { background: none; }
 body.tour .hero-veil { background: radial-gradient(ellipse at center, rgba(20,12,6,.5), rgba(20,12,6,.12) 70%); }
 body.tour .marquee { background: rgba(15,11,8,.82); }
 body.tour .sec, body.tour .sec.soft { background: none; }
-body.tour #about, body.tour #watch, body.tour #visit { margin-top: 38svh; }
 body.tour main .big, body.tour main .lead-l, body.tour main .kicker, body.tour main .cat-name, body.tour main .cat-n, body.tour .ring-title, body.tour .ring-detail, body.tour .tip, body.tour .count, body.tour .ktog { text-shadow: 0 1px 3px rgba(15,8,2,.55), 0 2px 18px rgba(15,8,2,.55); }
 body.tour .lead-l { color: rgba(255,255,255,.94); }
 body.tour .search input { border-bottom-color: rgba(255,255,255,.6); }
@@ -32,3 +31,29 @@ body.tour main .rbtn:hover { background: #fff; }
 /* לסל אין צבע רקע באתר המקורי (המשתנה --cream לא מוגדר). על תמונה זה לא קריא */
 body.tour { --cream: #fff; --cream-deep: #e6dac6; --wheat: #8a5a1e; }
 @media (prefers-reduced-motion: reduce) { .tour-dust, .tour-glow { display: none; } }
+
+/* ===== מרווחים: שתי מידות בלבד לכל האתר =====
+   --s בין פריט לפריט, --l בין חלק לחלק */
+body.tour { --s: 24px; --l: 72px; }
+@media (min-width: 900px) { body.tour { --s: 28px; --l: 104px; --mq: 96px; } }
+@media (max-height: 700px) { body.tour { --s: 18px; } }
+/* פתיחה: הכיתוב יורד, והפס נמצא במסך הראשון, מעל התפריט הצף */
+body.tour .hero { min-height: calc(100svh - 86px - max(14px, env(safe-area-inset-bottom)) - var(--mq, 56px)); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--s); padding-bottom: var(--s); }
+body.tour .hero-content { padding: var(--s) 1.2rem 0; transform: none !important; } /* בלי הזזה בגלילה, כדי שהמרווחים יישארו שווים */
+body.tour .hero-logo { margin-bottom: var(--s); }
+body.tour .hero h1, body.tour .hero-lead { margin-bottom: var(--s); }
+body.tour .scroll-cue { position: relative; bottom: auto; left: auto; translate: none; flex: none; }
+/* חלקים */
+body.tour .sec { padding: var(--l) 0 0; }
+body.tour #visit { padding-bottom: var(--l); }
+body.tour .sec .big { margin-bottom: var(--s); }
+body.tour .menu-tools, body.tour .cats, body.tour .lead-l, body.tour .visit-links { margin: 0; }
+body.tour .tools-row { margin: var(--s) 0 0; }
+body.tour .count { margin: 8px 0 0; } body.tour .count:empty { display: none; }
+/* הגלגלים: לתמונות יש שוליים פנימיים של 30px, מקזזים אותם */
+body.tour .ring-block { margin-top: var(--l); } body.tour .ring-block:first-child { margin-top: calc(var(--s) * 1.5); }
+body.tour .ring-title { margin-bottom: calc(var(--s) - 30px); }
+body.tour .ring-detail { padding: 0; margin-top: calc(var(--s) - 30px); min-height: 0; position: relative; }
+body.tour .ring-nav { margin-top: var(--s); }
+body.tour .tip { margin: var(--s) 0 0; }
+body.tour .vrow { margin: calc(1.4rem * -1) 0 -1.6rem; }
