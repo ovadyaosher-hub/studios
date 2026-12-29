@@ -12,7 +12,8 @@
     depth: 1,      // עוצמת הפרלקסה (0 = בלי)
     glide: 7,      // רכות הגלילה: קטן יותר = המצלמה ממשיכה לגלוש יותר זמן
     dust: 26,
-    veil: [0.2, 0.66]  // כהות הרקע: כשרואים רק את הסיור, וכשיש מעליו טקסט
+    veil: [0.2, 0.66],  // כהות הרקע: כשרואים רק את הסיור, וכשיש מעליו טקסט
+    fade: 0.6      // פייד מאחורי המוצרים: 0 = בלי, 1 = הרקע נעלם שם לגמרי
   };
   /* focus: החלק שרואים בנייד לרוחב (0 שמאל, 1 ימין). x0: איפה מתחיל החיתוך של קובץ הנייד. */
   var SHOTS = [
@@ -45,6 +46,7 @@
   var stage = el("div", "tour-stage"); stage.setAttribute("aria-hidden", "true"); document.body.insertBefore(stage, document.body.firstChild);
   var imgs = [el("img", "", stage), el("img", "", stage)], cv = el("canvas", "tour-gl", stage);
   el("div", "tour-glow", stage); var veil = el("div", "tour-veil", stage), dustC = el("canvas", "tour-dust", stage);
+  var main = document.getElementById("main"), fade = el("div", "tour-fade"); fade.setAttribute("aria-hidden", "true"); fade.style.opacity = SET.fade; main.insertBefore(fade, main.firstChild);
   imgs.forEach(function (i) { i.alt = ""; });
 
   var W = 0, H = 0, tall = false, marks = [], covers = [], pos = -1, goal = 0, clock = 0, last = 0, mx = 0, my = 0, px = 0, py = 0, veilNow = SET.veil[0], tick = 0, slow = 0, quality = 1, gl3 = null;
@@ -146,6 +148,9 @@
     if (dustC.width !== Math.round(W) || dustC.height !== Math.round(H)) { dustC.width = W; dustC.height = H; }
     marks = STOPS.map(function (s) { if (typeof s[0] === "number") return [s[0] * H, s[1]]; var b = document.querySelector(s[0]).getBoundingClientRect(); return [s[0] === "#top" ? 0 : (s[2] ? b.bottom - H * .7 : b.top - H * .25) + y, s[1]]; });
     var end = document.documentElement.scrollHeight - H; marks.forEach(function (m, i) { if (i) m[0] = Math.max(m[0], marks[i - 1][0] + 1); }); var z = marks[marks.length - 1]; if (z[0] > end) z[0] = Math.max(end, marks[marks.length - 2][0] + 1);
+    /* הפייד: מתחיל קצת מעל "חיפוש מוצר" ונגמר קצת אחרי "מהמטבח אל הצלחת" */
+    var m0 = main.getBoundingClientRect().top, f0 = document.querySelector(".tools-row").getBoundingClientRect().top - m0 - 70, f1 = document.getElementById("watch-h").getBoundingClientRect().bottom - m0 + 150;
+    fade.style.top = f0 + "px"; fade.style.height = Math.max(0, f1 - f0) + "px";
     covers = ["#menu", "#about", "#watch", "#visit"].map(function (s) { var b = document.querySelector(s).getBoundingClientRect(); return [b.top + y, b.bottom + y]; });
   }
   function where(y) { for (var i = 1; i < marks.length; i++) if (y < marks[i][0]) return lerp(marks[i - 1][1], marks[i][1], clamp((y - marks[i - 1][0]) / (marks[i][0] - marks[i - 1][0]))); return N - 1; }
@@ -169,6 +174,11 @@
     if (view === css) css.draw(a, b, mix);
     if (!still) dust();
   }
+
+  /* באתר המקורי תמונות מוצר נשארות לפעמים שחורות אחרי טעינה עצלה בתוך הגלגל. מציירים אותן מיד */
+  var rings = document.getElementById("rings");
+  function wakeImgs() { [].forEach.call(rings.querySelectorAll(".ring-img"), function (i) { if (i.loading !== "eager") { i.decoding = "sync"; i.loading = "eager"; } }); }
+  if (rings) { wakeImgs(); if ("MutationObserver" in window) new MutationObserver(wakeImgs).observe(rings, { childList: true }); }
 
   function start() {
     measure();

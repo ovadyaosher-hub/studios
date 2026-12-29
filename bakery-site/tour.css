@@ -57,3 +57,7 @@ body.tour .ring-detail { padding: 0; margin-top: calc(var(--s) - 30px); min-heig
 body.tour .ring-nav { margin-top: var(--s); }
 body.tour .tip { margin: var(--s) 0 0; }
 body.tour .vrow { margin: calc(1.4rem * -1) 0 -1.6rem; }
+
+/* פייד מאחורי המוצרים, כדי שהם יבלטו. המיקום נקבע ב-tour.js, העוצמה ב-SET.fade */
+body.tour main { position: relative; isolation: isolate; }
+.tour-fade { position: absolute; z-index: -1; inset-inline: 0; pointer-events: none; background: linear-gradient(180deg, rgba(18,10,4,0), rgba(18,10,4,.5) 70px, #120a04 170px, #120a04 calc(100% - 220px), rgba(18,10,4,.5) calc(100% - 100px), rgba(18,10,4,0)); }
