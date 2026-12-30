@@ -28,11 +28,13 @@
     "sameAs": ["https://www.instagram.com/hochmat_halechem", "https://www.tiktok.com/@hochmat_halechem"]
   }
   </script>
+  <link rel="stylesheet" href="a11y.css">
+  <script src="a11y.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">דלג לתוכן</a>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="hero" id="top" aria-label="חכמת הלחם">
       <div class="hero-slides" id="hero-slides" aria-hidden="true"></div>
       <div class="hero-veil" aria-hidden="true"></div>
@@ -56,7 +58,7 @@
         <h2 id="menu-h" class="big reveal">בחרו קטגוריה.</h2>
         <p class="note-todo" data-todo>טיוטה: מוצרים ומחירים מקובץ מעקב המוצרים. תמונות לדוגמה מהאינסטגרם של המאפייה עד שיהיו תמונות מוצר.</p>
         <div class="menu-tools reveal">
-          <div class="cats" id="tabs" role="tablist" aria-label="קטגוריות"></div>
+          <div class="cats" id="tabs" role="group" aria-label="קטגוריות"></div>
           <div class="tools-row">
             <label class="search"><span class="sr">חיפוש מוצר</span><input id="q" type="search" inputmode="search" placeholder="חיפוש מוצר" autocomplete="off"></label>
             <div class="ktogs" id="kos" role="group" aria-label="כשרות"></div>
@@ -86,23 +88,23 @@
       <div class="vrow" id="vrow">
           <figure class="vcard">
             <video muted loop playsinline preload="metadata" poster="video/donuts-poster.jpg" aria-label="סרטון: מילוי סופגניות במאפייה"><source src="video/donuts.mp4" type="video/mp4"></video>
-            <button type="button" class="vsound" aria-pressed="false">הפעלת קול</button>
+            <button type="button" class="vsound">הפעלת קול</button>
           </figure>
           <figure class="vcard">
             <video muted loop playsinline preload="metadata" poster="video/kitchen-poster.jpg" aria-label="סרטון: אפייה במטבח"><source src="video/kitchen.mp4" type="video/mp4"></video>
-            <button type="button" class="vsound" aria-pressed="false">הפעלת קול</button>
+            <button type="button" class="vsound">הפעלת קול</button>
           </figure>
           <figure class="vcard">
             <video muted loop playsinline preload="metadata" poster="video/shop-poster.jpg" aria-label="סרטון: בתוך המאפייה"><source src="video/shop.mp4" type="video/mp4"></video>
-            <button type="button" class="vsound" aria-pressed="false">הפעלת קול</button>
+            <button type="button" class="vsound">הפעלת קול</button>
           </figure>
           <figure class="vcard">
             <video muted loop playsinline preload="metadata" poster="video/croissant-poster.jpg" aria-label="סרטון: הקרואסון האחרון במשמרת"><source src="video/croissant.mp4" type="video/mp4"></video>
-            <button type="button" class="vsound" aria-pressed="false">הפעלת קול</button>
+            <button type="button" class="vsound">הפעלת קול</button>
           </figure>
           <figure class="vcard">
             <video muted loop playsinline preload="metadata" poster="video/guest-poster.jpg" aria-label="סרטון: אורח טועם סופגנייה"><source src="video/guest.mp4" type="video/mp4"></video>
-            <button type="button" class="vsound" aria-pressed="false">הפעלת קול</button>
+            <button type="button" class="vsound">הפעלת קול</button>
           </figure>
       </div>
     </section>
@@ -124,7 +126,7 @@
   <footer class="foot">
     <div class="wrap foot-row">
       <p>© חכמת הלחם, רוגוזין 27, אשדוד</p>
-      <p><a href="accessibility.html">הצהרת נגישות</a> · <a href="privacy.html">פרטיות</a></p>
+      <p><a href="accessibility.html">הצהרת נגישות</a> · <a href="privacy.html">פרטיות</a> · <a href="terms.html">תנאי הזמנה</a> · <a href="terms.html#cancel">ביטול הזמנה</a></p>
     </div>
   </footer>
 
