@@ -13,8 +13,8 @@
     depth: 1,      // עוצמת הפרלקסה (0 = בלי)
     /* תנועת המצלמה בסרטון, באחוזים מרוחב התמונה: soft = כמה רכה העצירה (קטן = רך יותר), speed = מהירות מרבית לשנייה, start = כמה מהר היא מתחילה לזוז */
     soft: 6, speed: 90, start: 320,
-    /* גלילה בגלגלת: העמוד והמצלמה זזים יחד. ease = כמה מהר נעצרים (קטן = רך יותר), cam = מהירות מצלמה נעימה, באחוזים מרוחב התמונה לשנייה */
-    ease: 6.5, cam: 46, floor: 240, film: 3.5,
+    /* גלילה בגלגלת: העמוד והמצלמה זזים יחד. ease = כמה מהר נעצרים (קטן = רך יותר), page = מהירות מרבית של העמוד בפיקסלים לשנייה, זהה בכל האתר */
+    ease: 5.2, page: 1100,
     glide: 7,      // רכות הגלילה: קטן יותר = המצלמה ממשיכה לגלוש יותר זמן
     dust: 26,
     veil: [0.2, 0.5],  // כהות הרקע: כשרואים רק את הסיור, וכשיש מעליו טקסט
@@ -39,11 +39,11 @@
   var STOPS = [["#top", 0], [0.3, 2], ["#menu", 2.3], ["#menu", 6, 1], ["#about", 7], ["#watch", 8], ["#visit", 9]];
   /* סרטון הסיור: באיזו שנייה נמצאים כשמגיעים לכל חלק באתר (אותו מבנה כמו STOPS) */
 /* באזור המוצרים (#menu) המצלמה כמעט עומדת: רק הליכה איטית לאורך המאפים. הפניות הגדולות לפניו ואחריו */
-  var FILM = [["#top", 0], ["#menu", 7.2], ["#menu", 11, 1], ["#about", 12, 2], ["#about", 13, 3], ["#watch", 13.9, 2], ["#watch", 15, 3], ["#visit", 16, 2], ["#visit", 19.2, 3]];   // 2 = התוכן נעצר במקומו, 3 = הוא ממשיך הלאה. בין לבין המצלמה מתקדמת מאחוריו
+  var FILM = [["#top", 0], ["#top", 5.8, 3], ["#menu", 7.2], ["#menu", 11, 1], ["#about", 12, 2], ["#about", 13, 3], ["#watch", 13.9, 2], ["#watch", 15, 3], ["#visit", 15.8, 2], ["#visit", 17.9, 3]];   // 2 = התוכן נעצר במקומו, 3 = הוא ממשיך הלאה. בין לבין המצלמה מתקדמת מאחוריו
   /* כמה גלילה כל חלק נשאר במקומו (בגובה מסך), ובאיזה גובה במסך: 0 = למעלה, 1 = למטה */
-  var PINS = [["#about", .45, .45], ["#watch", .7, .5], ["#visit", 1.15, .22]], pins = {};
+  var PINS = [["#top", 2.3, 0], ["#about", .5, .45], ["#watch", .95, .5], ["#visit", 1.5, .5]], pins = {};
   /* כמה המצלמה זזה עד כל פריים שמיני, באחוזים מרוחב התמונה. כך אותה גלילה מזיזה אותה אותו מרחק, גם בפנייה וגם בהליכה */
-  var PATH = [0.0,0.7,1.7,3.1,4.6,6.1,7.7,9.4,11.1,12.9,14.7,16.2,17.5,18.7,19.7,20.5,23.4,26.7,30.1,33.5,37.8,46.7,59.0,70.5,78.3,82.6,86.5,90.0,93.0,94.6,96.5,98.5,100.9,103.5,106.3,109.2,112.4,115.8,119.2,122.2,124.5,127.9,130.6,136.1,144.2,152.7,161.1,166.5,171.8,176.0,180.7,185.3,189.8,195.8,205.0,217.6,232.5,248.3,263.1,275.4,284.8,291.5,296.1,299.3,307.7,317.0,326.8,336.3,345.2,353.4,360.5,366.0,369.8,372.6,376.6,381.9,388.4,395.9,403.8,412.0,420.2,427.7,434.6,440.4,445.0,448.3,450.7,452.4,453.6,455.3,458.1,463.6,473.5,488.5,508.1,530.1,551.4,568.8,580.5,587.2,590.5,591.9,592.6], STEP = 8 / 30;
+  var PATH = [0.0,2.8,7.1,13.0,19.6,26.4,33.2,40.7,48.1,53.9,57.7,60.5,63.7,67.0,69.8,72.6,75.5,78.8,82.2,85.6,89.9,98.8,111.1,122.6,130.4,134.7,138.6,142.1,145.1,146.7,148.6,150.6,153.0,155.6,158.4,161.3,164.5,167.9,171.3,174.3,176.6,180.0,182.7,188.2,196.3,204.8,213.2,218.6,223.9,228.1,232.8,237.4,241.9,247.9,257.1,269.7,284.6,300.4,315.2,327.5,336.9,343.6,348.2,351.4,359.8,369.1,378.9,388.4,397.3,405.5,412.6,418.1,421.9,424.7,428.7,434.0,440.5,448.0,455.9,464.1,472.3,479.8,486.7,492.5,497.1,500.4,502.8,504.5,505.7,507.4,510.2,515.7,525.6,540.6,560.2,582.2,603.5,620.9,632.6,639.3,642.6,644.0,644.7], STEP = 8 / 30;
   function moved(t) { var x = clamp(t / STEP, 0, PATH.length - 1), i = Math.min(PATH.length - 2, Math.floor(x)); return lerp(PATH[i], PATH[i + 1], x - i); }
   function when(m) { var a = 0, b = PATH.length - 1; while (b - a > 1) { var c = (a + b) >> 1; if (PATH[c] <= m) a = c; else b = c; } return (a + clamp((m - PATH[a]) / Math.max(1e-6, PATH[b] - PATH[a]))) * STEP; }
   /* שם הסצנה שמופיע לרגע בתחתית: [מאיזו שנייה, שם] */
@@ -171,15 +171,26 @@
   function toPos(q) { for (var i = 0; i < N - 1; i++) if (q <= CUM[i + 1]) return i + (q - CUM[i]) / (CUM[i + 1] - CUM[i]); return N - 1; }
   var strip = [1e9, 1e9];
   /* כל חלק אחרי המוצרים נשאר על המסך בזמן שהמצלמה ממשיכה, ולכן אין רקע ריק. התוכן עצמו לא משתנה */
+  /* הקטגוריות חוזרות גם בישיבה בחוץ, כדי שיהיה תוכן על הרקע עד סוף הגלילה. לחיצה פותחת את אותה קטגוריה בתפריט */
+  function shelf() {
+    var tabs = document.getElementById("tabs"), sec = document.querySelector("#visit"); if (!tabs || !sec || !tabs.children.length) return;
+    var w = el("div", "wrap tour-shelf"); w.setAttribute("role", "group"); w.setAttribute("aria-label", "קטגוריות התפריט");
+    [].forEach.call(tabs.children, function (t, i) {
+      var b = document.createElement("button"), m = document.createElement("img"), n = document.createElement("span"); b.type = "button"; b.className = "tour-cat"; m.src = t.querySelector("img").src; m.alt = ""; m.loading = "lazy"; m.decoding = "async"; n.textContent = t.querySelector(".cat-name").textContent; b.appendChild(m); b.appendChild(n); w.appendChild(b);
+      b.addEventListener("click", function () { tabs.children[i].click(); document.getElementById("menu").scrollIntoView({ behavior: "instant" }); var f = tabs.children[i]; if (f) f.focus({ preventScroll: true }); });
+    });
+    sec.appendChild(w);
+  }
   function pin() {
+    var top = document.getElementById("top"), strip = document.querySelector(".marquee"), open = document.createElement("div"); open.className = "tour-open"; top.parentNode.insertBefore(open, top); open.appendChild(top); if (strip) open.appendChild(strip); shelf();
     PINS.forEach(function (d) {
-      var sec = document.querySelector(d[0]); if (!sec) return; var p = el("div", "tour-pin"), h = el("div", "tour-hold"); while (sec.firstChild) p.appendChild(sec.firstChild);
+      var sec = d[0] === "#top" ? open : document.querySelector(d[0]); if (!sec) return; var p = el("div", "tour-pin"), h = el("div", "tour-hold"); while (sec.firstChild) p.appendChild(sec.firstChild);
       h.setAttribute("aria-hidden", "true"); sec.appendChild(p); sec.appendChild(h); pins[d[0]] = { p: p, h: h, hold: d[1], at: d[2], sec: sec };
     });
   }
   function place() {
     var room = H - 96;   // מעל התפריט הצף
-    for (var k in pins) { var q = pins[k], h = q.p.offsetHeight, top = Math.round(h < room ? (room - h) * q.at : room - h); q.h.style.height = Math.round(q.hold * H) + "px"; q.p.style.top = top + "px"; q.from = q.sec.getBoundingClientRect().top + window.scrollY + parseFloat(getComputedStyle(q.sec).paddingTop) - top; q.to = q.from + q.h.offsetHeight; }
+    for (var k in pins) { var q = pins[k], h = q.p.offsetHeight, top = k === "#top" ? Math.min(0, H - h) : Math.round(h < room ? (room - h) * q.at : room - h); q.h.style.height = Math.round(q.hold * H) + "px"; q.p.style.top = top + "px"; q.from = q.sec.getBoundingClientRect().top + window.scrollY + parseFloat(getComputedStyle(q.sec).paddingTop) - top; q.to = q.from + q.h.offsetHeight; }
   }
   function measure() {
     var r = stage.getBoundingClientRect(), t = r.width / r.height < .95, y = window.scrollY;
@@ -214,9 +225,8 @@
   function glideTo(now) {
     drive.id = 0; if (still) return halt(); var y = window.scrollY; if (Math.abs(y - drive.put) > 3) return halt();   // מישהו אחר גלל: מוותרים
     var dt = Math.min(.08, drive.t ? (now - drive.t) / 1000 : .016), n = Math.ceil(dt / .008), h = dt / n, e = SET.ease; drive.t = now;
-    /* גבול המהירות נקבע לפי המצלמה: בפנייה העמוד מאט יחד איתה. בגלילה ארוכה הגבול עולה */
-    var a = moved(second(drive.x)), b = moved(second(drive.x + (drive.to >= drive.x ? 40 : -40))), per = Math.abs(b - a) / 40, sp = Math.abs(second(drive.x + (drive.to >= drive.x ? 40 : -40)) - second(drive.x)) / 40, far = Math.abs(drive.to - drive.x), cap = Math.min(6000, SET.cam * (1 + far / 900) / Math.max(per, .004), SET.film * (1 + far / 900) / Math.max(sp, 1e-4));
-    var wait = film && film.on && film.late && film.late(); if (wait) cap = Math.min(cap, Math.max(SET.floor, Math.abs(drive.v) * .97));   // הפריים עוד מפוענח: מאטים מעט, אף פעם לא נעצרים
+    /* אותו גבול מהירות בכל האתר, לפני היציאה מהדלת ואחריה. הסרטון אף פעם לא מעכב את העמוד */
+    var far = Math.abs(drive.to - drive.x), cap = SET.page * (1 + far / 900);
     while (n--) { drive.v += (e * e * (drive.to - drive.x) - 2 * e * drive.v) * h; drive.v += (clamp(drive.v, -cap, cap) - drive.v) * Math.min(1, h * 14); drive.x += drive.v * h; }
     var end = Math.abs(drive.to - drive.x) < .3 && Math.abs(drive.v) < 6; if (end) drive.x = drive.to;
     window.scrollTo({ top: drive.x, behavior: "instant" }); drive.put = window.scrollY; shade(drive.x);
@@ -234,7 +244,7 @@
   }
 
   function shade(y) {
-    tag.classList.toggle("off", y + H > strip[0] && y < strip[1]);   // שם הסצנה לא מכסה את הקישורים בפס התחתון
+    tag.classList.toggle("off", (y + H > strip[0] && y < strip[1]) || (pins["#top"] && y < pins["#top"].to + H * .75));   // שם הסצנה לא מכסה את הקישורים בפס התחתון
     /* כהות לפי כמה מהמסך מכוסה בתוכן */
     var c = 0; covers.forEach(function (r) { c += Math.max(0, Math.min(r[1], y + H) - Math.max(r[0], y)) * (r[2] || 1); });
     c = +lerp(SET.veil[0], SET.veil[1], ease(clamp(c / H * 1.5))).toFixed(3); veil.style.opacity = c; if (film && film.veil) film.veil(c);
@@ -298,7 +308,7 @@
     /* בתנועה מוצגים פריימים קלים על קנבס קטן (60 תמונות בשנייה גם במחשב חלש), וברגע שעוצרים החדים מחליפים אותם */
     function resting() { return performance.now() - movedAt > 140; }
     function moving() { movedAt = performance.now(); if (!settle) settle = setTimeout(function again() { if (self.dead) return; if (resting()) { settle = 0; kick(); } else settle = setTimeout(again, 150); }, 150); }
-    function pick(g) { for (var k = Math.min(tiers.length, Math.max(1, urls.length - 1)) - 1; k >= 0; k--) if (tiers[k].h && tiers[k].n >= Math.min((g + 1) * G, tiers[k].h.sizes.length)) return k; return best(g); }
+    function pick(g) { if (rate > 100 && tiers[0].h && tiers[0].n >= Math.min((g + 1) * G, tiers[0].h.sizes.length)) return 0; for (var k = Math.min(tiers.length, Math.max(1, urls.length - 1)) - 1; k >= 0; k--) if (tiers[k].h && tiers[k].n >= Math.min((g + 1) * G, tiers[k].h.sizes.length)) return k; return best(g); }
     /* lanes = כמה מפענחים במקביל. אחד היה המהיר ביותר בבדיקות */
     function decoder(t, n) {
       if (!t.dec) { t.dec = []; t.out = []; } if (t.dec[n] && t.dec[n].state === "configured") return t.dec[n];
@@ -318,7 +328,7 @@
     }
     /* קודם הקטע שרואים, אחר כך הבאים בכיוון הגלילה. כשעומדים, הגרסה החדה מחליפה את הקלה */
     function pump() {
-      if (lanes.indexOf(0) < 0 || self.dead || !begun) return; var g = Math.floor(ix(cur) / G), M = Math.ceil(tiers[0].h.sizes.length / G), L = [g, g + dir, g + 2 * dir, g + 3 * dir, g - dir].map(function (v) { return v >= M ? v - M : v; }), i, k, rest = resting();
+      if (lanes.indexOf(0) < 0 || self.dead || !begun) return; var g = Math.floor(ix(cur) / G), M = Math.ceil(tiers[0].h.sizes.length / G), L = [g, g + dir, g + 2 * dir, g + 3 * dir, g + 4 * dir, g + 5 * dir, g - dir].map(function (v) { return v >= M ? v - M : v; }), i, k, rest = resting();
       for (var c in cache) if (L.indexOf(+c) < 0) free(c);
       for (i = 0; i < L.length; i++) if (L[i] >= 0 && !cache[L[i]] && !busy[L[i]] && (k = pick(L[i])) >= 0) { decode(L[i], k); return pump(); }
       if (rest && lanes.indexOf(1) < 0 && cache[g] && (k = best(g)) > cache[g].k) decode(g, k);
@@ -365,7 +375,7 @@
     function both(v) { var x = v < 0 ? v + tiers[0].h.sizes.length - 1 : v, i = Math.floor(x + 1e-4); return at(i) && (x - i < .02 || at(Math.min(i + 1, tiers[0].h.sizes.length - 1))); }
     function paint() {
       var x = cur < 0 ? cur + tiers[0].h.sizes.length - 1 : cur, i = Math.floor(x + 1e-4), t = x - i, a, b = null; if (t < .02) t = 0;
-      if (t && draw && flow && i < flow.n && rate < 45) b = at(i + 1); if (!b && t) { i = Math.round(x); t = 0; }
+      if (t && draw && flow && i < flow.n && rate < 130) b = at(i + 1); if (!b && t) { i = Math.round(x); t = 0; }
       a = at(i); if (!a) return false;
       if (draw === undefined) { try { draw = painter(); } catch (e) { fail(); return false; } if (!draw) cx = cv.getContext("2d"); }
       var k = cache[Math.floor(i / G)].k; if (drawn !== i + t) moving(); else if (k === drawnTier && (!draw || light === drawnLight)) return true;
@@ -391,7 +401,8 @@
     /* נעול לגלילה: מצייר מיד את הפריים של המקום הזה */
     self.now = function (t) {
       goal = Math.max(0, t * fps); if (self.dead || top() < 0 || !begun) { kick(); return; } var x = Math.min(goal, top()), d = moved(x / fps) - place; if (Math.abs(d) > .01) dir = d > 0 ? 1 : -1;
-      if (Math.abs(d) > 12) { kick(); return; }   // המצלמה עוד בדרך למקום הזה (למשל אחרי קפיצה בעמוד): ממשיכים לעקוב ברכות
+      if (Math.abs(d) > 40) { kick(); return; }   // המצלמה עוד בדרך למקום הזה (למשל אחרי קפיצה בעמוד): ממשיכים לעקוב ברכות
+      var want = Math.round(x), from = Math.round(cur), step = from < want ? 1 : -1; if (!at(want)) { while (want !== from && !at(want)) want -= step; x = want; d = moved(x / fps) - place; if (!settle) moving(); if (!id) id = requestAnimationFrame(tick); }   // הפריים עוד לא מוכן: מציגים את הקרוב ביותר בדרך אליו
       var n0 = performance.now(), dt = clamp((n0 - seenAt) / 1000, .008, .1); seenAt = n0; rate += (Math.abs(x - cur) / dt - rate) * .4; speed = d / dt; place += d; cur = x; prev = 0; paint(); pump(); if (self.on) name(ix(cur) / fps);
     };
     self.veil = function (v) { light = v; };
