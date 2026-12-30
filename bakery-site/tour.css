@@ -84,10 +84,6 @@ canvas.tour-video { transition: none; }
 html.a11y-still .tour-dust, html.a11y-still .tour-glow { display: none; }
 .tour-scene.off { opacity: 0 !important; }
 /* אחרי המוצרים: כל חלק נשאר על המסך בזמן שהמצלמה ממשיכה מאחוריו, ולכן אין רקע ריק. כשהתנועה כבויה העמוד רגיל */
-.tour-pin { position: sticky; }
-.tour-hold { pointer-events: none; }
-html.a11y-still .tour-pin { position: static; } html.a11y-still .tour-hold { display: none; }
-@media (prefers-reduced-motion: reduce) { .tour-pin { position: static; } .tour-hold { display: none; } }
 /* הפס התחתון: סוף הגלילה, בז בהיר בגוון הקיר שמאחורי הלוגו. רק הצבעים השתנו */
 body.tour .foot { background: #e9ddcf; color: #2b1d12; box-shadow: 0 3px 0 #e9ddcf; }
 body.tour .foot a { color: #2b1d12; }
@@ -118,7 +114,6 @@ html.a11y-still .hero-mark .lt, html.a11y-still .hero-mark .wh { animation: none
 
 /* הפתיחה נשארת על המסך כל עוד הדלת נפתחת ונכנסים פנימה, ואז ממשיכה הלאה עם העמוד */
 body.tour .hero-content { opacity: 1 !important; }
-body.tour .tour-open > .tour-pin { min-height: 100svh; }
 body.tour .pill-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(40,27,16,.62); }
 body.tour .dock { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(246,238,228,.95); }
 /* קטגוריות על רקע הישיבה בחוץ */
@@ -128,6 +123,20 @@ body.tour .dock { -webkit-backdrop-filter: none; backdrop-filter: none; backgrou
 .tour-cat span { position: absolute; inset: auto 0 0; padding: 2.4rem .6rem .7rem; font-weight: 900; font-size: 1.12rem; background: linear-gradient(transparent, rgba(20,12,6,.86)); }
 .tour-cat:focus-visible { outline: 3px solid #ffab73; outline-offset: 3px; }
 @media (min-width: 700px) { .tour-shelf { gap: 16px; } .tour-cat { flex: 1 1 0; aspect-ratio: 1 / 1.25; } body.tour #visit > .narrow { width: min(1100px, 100% - 2.4rem); } }
-/* צל רך מאחורי הפתיחה: הלוגו שעל קיר החנות נסוג ולא מתנגש בלוגו שלמעלה */
-body.tour .hero-content { background: radial-gradient(closest-side, rgba(28,17,8,.8), rgba(28,17,8,.66) 45%, rgba(28,17,8,.3) 75%, transparent); width: min(1060px, 100%); }
 .hero-mark { background: none; }
+body.tour .hero-content { text-shadow: 0 1px 10px rgba(20,12,6,.55); }
+/* הדרך מהדלת אל התפריט: מוצרים פזורים מצד לצד */
+.tour-road { position: relative; width: min(1100px, 100% - 2.4rem); margin: 12vh auto 6vh; display: grid; grid-template-columns: repeat(12, 1fr); row-gap: 3vh; }
+.tour-item { grid-column: 1 / span 6; justify-self: center; align-self: start; align-content: start; display: grid; justify-items: center; gap: 10px; border: 0; padding: 0; background: none; font: inherit; color: #fff; cursor: pointer; }
+.tour-item:nth-child(even) { grid-column: 7 / span 6; margin-top: 12vh; }
+.tour-item img { height: clamp(170px, 34vh, 330px); width: auto; max-width: 44vw; object-fit: contain; }
+.tour-item span { padding: .45rem 1.2rem; border-radius: 999px; background: rgba(40,27,16,.72); font-weight: 900; font-size: 1.15rem; }
+.tour-item:focus-visible { outline: 3px solid #ffab73; outline-offset: 6px; border-radius: 24px; }
+/* הסרטונים והקטגוריות פרוסים לאורך הישיבה בחוץ, במקום בשורה אחת */
+body.tour .vrow { display: grid; grid-template-columns: 1fr 1fr; gap: 14vh 1rem; width: min(980px, 100% - 2.4rem); margin: 0 auto; padding: 0; overflow: visible; scroll-snap-type: none; justify-content: stretch; }
+body.tour .vcard { width: min(300px, 100%); max-height: none; justify-self: center; } body.tour .vcard:nth-child(even) { margin-top: 24vh; margin-bottom: -24vh; }
+body.tour .vcard:last-child { margin-bottom: 0; }
+body.tour #about { padding-top: 16vh; } body.tour #watch { padding-top: 22vh; } body.tour #visit { padding-top: 26vh; padding-bottom: 14vh; }
+.tour-shelf { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8vh; } .tour-cat { aspect-ratio: 1 / 1.1; } .tour-cat:nth-child(even) { top: 7vh; } .tour-cat:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 8px); }
+@media (min-width: 900px) { .tour-shelf { grid-template-columns: repeat(5, 1fr); } .tour-cat:last-child:nth-child(odd) { grid-column: auto; width: auto; justify-self: stretch; } }
+@media (max-width: 699px) { body.tour .vrow { grid-template-columns: 1fr; gap: 5vh; width: calc(100% - 2.4rem); } body.tour .vcard, body.tour .vcard:nth-child(even), body.tour .vcard:last-child { width: 66vw; justify-self: start; margin: 0; } body.tour .vcard:nth-child(even) { justify-self: end; } }
