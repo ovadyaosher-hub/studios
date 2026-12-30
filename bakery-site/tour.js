@@ -269,10 +269,10 @@
   /* נגן רציף: הסרטון ארוז כפריימים, מגיע בזרימה מההתחלה, ומפוענח בזיכרון סביב מקום הגלילה.
      אין קפיצות זמן בתוך וידאו, ולכן התנועה חלקה גם אחורה. urls: קלה ואז חדה. */
   function makeReel(urls, flowUrl, onfail) {
-    var self = { on: false }, cv = el("canvas", "tour-video"), cx = null, draw, flow = null, flowing = false, tiers = [], cache = {}, cur = 0, begun = false, goal = 0, dir = 1, drawn = -1, drawnTier = -1, busy = {}, lanes = [0], id = 0, prev = 0, bad = 0, fps = 30, G = 8, guard = 0, spare = [], movedAt = 0, settle = 0, light = SET.veil[0], drawnLight = -1;
+    var self = { on: false }, cv = el("canvas", "tour-video"), cx = null, draw, flow = null, flowing = false, tiers = [], cache = {}, cur = 0, begun = false, goal = 0, dir = 1, drawn = -1, drawnTier = -1, busy = {}, lanes = [0], id = 0, prev = 0, bad = 0, fps = 30, G = 8, guard = 0, movedAt = 0, settle = 0, light = SET.veil[0], drawnLight = -1;
     stage.insertBefore(cv, glow);
     function fail() { if (self.dead) return; self.dead = true; self.on = false; stage.classList.remove("lit"); clearTimeout(guard); cv.remove(); for (var g in cache) free(g); tiers.forEach(function (t) { t.stop = true; (t.dec || []).forEach(function (d) { try { d.close(); } catch (e) {} }); }); onfail(); }
-    function free(g) { cache[g].f.forEach(function (b) { if (!b) return; if (b.x) spare.push(b); else if (b.close) b.close(); }); delete cache[g]; }
+    function free(g) { cache[g].f.forEach(function (b) { if (!b) return; if (b.close) b.close(); }); delete cache[g]; }
     function load(k) {
       var t = tiers[k] = { n: 0 }, buf = null, got = 0, head = [], hl = 0;
       function feed(u) {
@@ -302,10 +302,8 @@
       if (!t.dec) { t.dec = []; t.out = []; } if (t.dec[n] && t.dec[n].state === "configured") return t.dec[n];
       var d = t.dec[n] = new VideoDecoder({ output: function (f) { t.out[n](f); }, error: function () {} }); d.configure({ codec: t.h.codec, codedWidth: t.h.w, codedHeight: t.h.h, optimizeForLatency: true }); return d;
     }
-    /* הפריים עובר ישר לכרטיס המסך, בלי עותק ביניים */
+    /* ההעברה לכרטיס המסך היא החלק היקר, ולכן רק הפריים שמצויר עכשיו מועבר (ב-use), ולא כל מה שפוענח */
     function keep(f) {
-      if (draw === undefined) { try { draw = painter(); } catch (e) { draw = null; } if (!draw) { cv.remove(); cv = el("canvas", "tour-video"); stage.insertBefore(cv, glow); cx = cv.getContext("2d"); } }
-      if (draw) { var o = draw.put(f); f.close(); return o; }
       return createImageBitmap(f).then(function (b) { f.close(); return b; }, function (e) { f.close(); throw e; }); }
     function decode(g, k) {
       var t = tiers[k], t0 = performance.now(), a = g * G, b = Math.min(a + G, t.h.sizes.length), P = [], n = lanes.indexOf(0); lanes[n] = 1; busy[g] = 1;
@@ -318,7 +316,7 @@
     }
     /* קודם הקטע שרואים, אחר כך הבאים בכיוון הגלילה. כשעומדים, הגרסה החדה מחליפה את הקלה */
     function pump() {
-      if (lanes.indexOf(0) < 0 || self.dead || !begun) return; var g = Math.floor(ix(cur) / G), M = Math.ceil(tiers[0].h.sizes.length / G), L = (rate > 2 ? [g, g + dir, g + 2 * dir, g + 3 * dir, g + 4 * dir, g - dir] : [g, g + dir, g - dir, g + 2 * dir]).map(function (v) { return v >= M ? v - M : v; }), i, k, rest = resting();
+      if (lanes.indexOf(0) < 0 || self.dead || !begun) return; var g = Math.floor(ix(cur) / G), M = Math.ceil(tiers[0].h.sizes.length / G), L = [g, g + dir, g + 2 * dir, g + 3 * dir, g - dir].map(function (v) { return v >= M ? v - M : v; }), i, k, rest = resting();
       for (var c in cache) if (L.indexOf(+c) < 0) free(c);
       for (i = 0; i < L.length; i++) if (L[i] >= 0 && !cache[L[i]] && !busy[L[i]] && (k = pick(L[i])) >= 0) { decode(L[i], k); return pump(); }
       if (rest && lanes.indexOf(1) < 0 && cache[g] && (k = best(g)) > cache[g].k) decode(g, k);
@@ -336,8 +334,14 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "p"); gl.linkProgram(pr); gl.useProgram(pr); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       var u = {}; ["A", "B", "F", "t", "k", "v", "g"].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); }); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.F, 2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       function tex() { var x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (v) { gl.texParameteri(gl.TEXTURE_2D, v[0], v[1]); }); return x; }
-      var ft = tex(), fi = -1;
-      function use(b, unit) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, b.x); }
+      var pool = [{ x: tex() }, { x: tex() }, { x: tex() }, { x: tex() }], ft = tex(), fi = -1, n = 0;
+      function use(b, unit) {
+        var s = pool.filter(function (v) { return v.b === b; })[0]; gl.activeTexture(gl.TEXTURE0 + unit);
+        if (s) gl.bindTexture(gl.TEXTURE_2D, s.x); else {
+          s = pool.slice().sort(function (v, w) { return (v.n || 0) - (w.n || 0); })[0]; gl.bindTexture(gl.TEXTURE_2D, s.x);
+          if (s.w === b.width && s.h === b.height) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, b); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); s.b = b; s.w = b.width; s.h = b.height;
+        } s.n = ++n;
+      }
       cv.addEventListener("webglcontextlost", function () { if (!self.dead) fail(); });
       var api = function (a, b, i, t) {
         var bw = resting() ? a.width : Math.min(a.width, tiers[0].h.w), bh = Math.round(bw * a.height / a.width); if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
@@ -345,11 +349,6 @@
         use(a, 0); if (b) use(b, 1); var k = 0;
         if (b && flow) { k = flow.s[i]; if (fi !== i) { fi = i; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ft); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE_ALPHA, flow.w, flow.h, 0, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE, flow.at(i)); } }
         gl.uniform1f(u.t, b ? t : 0); gl.uniform1f(u.k, k); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      };
-      api.put = function (f) {
-        var w = f.displayWidth, h = f.displayHeight, j = -1; spare.some(function (o, n) { if (o.width === w && o.height === h) { j = n; return true; } });
-        var o = j >= 0 ? spare.splice(j, 1)[0] : { x: tex(), width: w, height: h }; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.x);
-        if (o.ok) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, f); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f); o.ok = 1; return o;
       };
       return api;
     }
@@ -364,8 +363,10 @@
     function both(v) { var x = v < 0 ? v + tiers[0].h.sizes.length - 1 : v, i = Math.floor(x + 1e-4); return at(i) && (x - i < .02 || at(Math.min(i + 1, tiers[0].h.sizes.length - 1))); }
     function paint() {
       var x = cur < 0 ? cur + tiers[0].h.sizes.length - 1 : cur, i = Math.floor(x + 1e-4), t = x - i, a, b = null; if (t < .02) t = 0;
-      if (t && draw && flow && i < flow.n) b = at(i + 1); if (!b && t) { i = Math.round(x); t = 0; }
-      a = at(i); if (!a) return false; var k = cache[Math.floor(i / G)].k; if (drawn !== i + t) moving(); else if (k === drawnTier && (!draw || light === drawnLight)) return true;
+      if (t && draw && flow && i < flow.n && rate < 45) b = at(i + 1); if (!b && t) { i = Math.round(x); t = 0; }
+      a = at(i); if (!a) return false;
+      if (draw === undefined) { try { draw = painter(); } catch (e) { fail(); return false; } if (!draw) cx = cv.getContext("2d"); }
+      var k = cache[Math.floor(i / G)].k; if (drawn !== i + t) moving(); else if (k === drawnTier && (!draw || light === drawnLight)) return true;
       if (draw) draw(a, b, i, t); else { if (cv.width !== a.width || cv.height !== a.height) { cv.width = a.width; cv.height = a.height; } cx.drawImage(a, 0, 0); }
       drawn = i + t; drawnTier = k; drawnLight = light;
       if (!self.on) { self.on = true; clearTimeout(guard); cv.classList.add("on"); stage.classList.add("film"); if (draw) stage.classList.add("lit"); wake(); } return true;
