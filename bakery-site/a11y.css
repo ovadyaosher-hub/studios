@@ -75,3 +75,5 @@ html:not(.a11y-contrast) body.tour main .kicker { width: fit-content; }
 html:not(.a11y-contrast) body.tour :is(.hero-lead, .lead-l) { color: #fff; }
 html:not(.a11y-contrast) body.tour main .pill-glass { background: rgba(60,42,26,.45); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.6); }
 html:not(.a11y-contrast) body.tour main :is(.kicker, .dt-price, .ktog[aria-pressed="true"], .cat.on .cat-name) { color: #ffe3cf; }
+/* טלפון צר: ארבעת הקישורים בתחתית נשארים בשורה אחת */
+@media (max-width: 389px) { body.tour .foot a { padding-inline: 2px; } }
