@@ -288,9 +288,11 @@
       }
       fetch(urls[k], { priority: k ? "low" : "high" }).then(function (r) {
         if (!r.ok) throw 0; if (!r.body) return r.arrayBuffer().then(function (b) { feed(new Uint8Array(b)); });
-        var rd = r.body.getReader(); return (function next() { return rd.read().then(function (x) { if (t.stop) { rd.cancel(); return; } if (x.done) return; feed(x.value); return next(); }); })();
-      }).then(function () { var c = navigator.connection; if (!self.dead && urls[k + 1] && !(c && c.saveData)) load(k + 1); }).catch(function () { if (!k && !self.on) fail(); });
+        var rd = r.body.getReader(); return (function next() { return rd.read().then(function (x) { if (t.stop) { rd.cancel(); return; } if (x.done) return; feed(x.value); return k ? quiet().then(next) : next(); }); })();
+      }).then(function () { var c = navigator.connection; if (!self.dead && urls[k + 1] && !(c && c.saveData)) quiet().then(function () { load(k + 1); }); }).catch(function () { if (!k && !self.on) fail(); });
     }
+    /* הגרסה החדה יורדת רק כשלא גוללים, כדי שלא תתחרה בתנועה */
+    function quiet() { return resting() ? Promise.resolve() : new Promise(function (y) { setTimeout(y, 200); }).then(quiet); }
     function top() { return tiers.length ? tiers[0].n - 1 : -1; }
     function best(g) { for (var k = tiers.length - 1; k >= 0; k--) { var t = tiers[k]; if (t.h && t.n >= Math.min((g + 1) * G, t.h.sizes.length)) return k; } return -1; }
     /* בתנועה מוצגים פריימים קלים על קנבס קטן (60 תמונות בשנייה גם במחשב חלש), וברגע שעוצרים החדים מחליפים אותם */
