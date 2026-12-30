@@ -279,7 +279,7 @@
   /* נגן רציף: הסרטון ארוז כפריימים, מגיע בזרימה מההתחלה, ומפוענח בזיכרון סביב מקום הגלילה.
      אין קפיצות זמן בתוך וידאו, ולכן התנועה חלקה גם אחורה. urls: קלה ואז חדה. */
   function makeReel(urls, flowUrl, onfail) {
-    var self = { on: false }, cv = el("canvas", "tour-video"), cx = null, draw, flow = null, flowing = false, tiers = [], cache = {}, cur = 0, begun = false, goal = 0, dir = 1, drawn = -1, drawnTier = -1, busy = {}, lanes = [0], id = 0, prev = 0, bad = 0, fps = 30, G = 8, guard = 0, movedAt = 0, settle = 0, light = SET.veil[0], drawnLight = -1;
+    var self = { on: false }, cv = el("canvas", "tour-video"), cx = null, draw, flow = null, tiers = [], cache = {}, cur = 0, begun = false, goal = 0, dir = 1, drawn = -1, drawnTier = -1, busy = {}, lanes = [0], id = 0, prev = 0, bad = 0, fps = 30, G = 8, guard = 0, movedAt = 0, settle = 0, light = SET.veil[0], drawnLight = -1;
     stage.insertBefore(cv, glow);
     function fail() { if (self.dead) return; self.dead = true; self.on = false; stage.classList.remove("lit"); clearTimeout(guard); cv.remove(); for (var g in cache) free(g); tiers.forEach(function (t) { t.stop = true; (t.dec || []).forEach(function (d) { try { d.close(); } catch (e) {} }); }); onfail(); }
     function free(g) { cache[g].f.forEach(function (b) { if (!b) return; if (b.close) b.close(); }); delete cache[g]; }
@@ -299,7 +299,7 @@
       fetch(urls[k], { priority: k ? "low" : "high" }).then(function (r) {
         if (!r.ok) throw 0; if (!r.body) return r.arrayBuffer().then(function (b) { feed(new Uint8Array(b)); });
         var rd = r.body.getReader(); return (function next() { return rd.read().then(function (x) { if (t.stop) { rd.cancel(); return; } if (x.done) return; feed(x.value); return k && k === urls.length - 1 ? quiet().then(next) : next(); }); })();
-      }).then(function () { var c = navigator.connection; if (!self.dead && urls[k + 1] && !(c && c.saveData)) (k + 1 < urls.length - 1 ? Promise.resolve() : quiet()).then(function () { load(k + 1); }); }).catch(function () { if (!k && !self.on) fail(); });
+      }).then(function () { var c = navigator.connection; if (!self.dead && urls[k + 1] && !(c && c.saveData)) (k + 1 < urls.length - 1 ? loadFlow() : quiet()).then(function () { load(k + 1); }); }).catch(function () { if (!k && !self.on) fail(); });
     }
     /* הגרסה החדה יורדת רק כשלא גוללים, כדי שלא תתחרה בתנועה */
     function quiet() { return resting() ? Promise.resolve() : new Promise(function (y) { setTimeout(y, 200); }).then(quiet); }
@@ -365,13 +365,16 @@
       return api;
     }
     /* מפת התנועה בין כל שני פריימים: קובץ אחד קטן, יורד אחרי תחילת הסרטון. עד שהוא מגיע מוצג הפריים הקרוב */
-    function loadFlow() {
-      if (!flowUrl || !window.DecompressionStream || flow || flowing) return; flowing = true;
-      fetch(flowUrl).then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); }).then(function (B) {
-        var d = new DataView(B), n = d.getUint32(0, true), w = d.getUint32(4, true), h = d.getUint32(8, true), q = new Uint8Array(B, 12 + 4 * n), out = new Uint8Array(w * h * 2);
+    function readFlow(url) {
+      return fetch(url).then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); }).then(function (B) {
+        var d = new DataView(B), n = d.getUint32(0, true), w = d.getUint32(4, true), h = d.getUint32(8, true), q = new Uint8Array(B, 12 + 4 * n), out = new Uint8Array(w * h * 2); if (flow && flow.n > n) return;
         flow = { w: w, h: h, n: n, s: new Float32Array(B.slice(12, 12 + 4 * n)), at: function (i) { for (var c = 0; c < 2; c++) for (var y = 0; y < h; y++) { var o = ((i * 2 + c) * h + y) * w, v = 0; for (var x = 0; x < w; x++) { v = (v + q[o + x]) & 255; out[(y * w + x) * 2 + c] = v; } } return out; } }; drawn = -1; kick();
-      }).catch(function () {});
+      });
     }
+    /* קודם מפה קטנה של פתיחת הדלת, יחד עם הסרטון הקל. המפה המלאה אחריו, ורק אז הגרסאות החדות */
+    var mapped = null;
+    function loadFlow() { return mapped || (mapped = flowUrl && window.DecompressionStream ? readFlow(flowUrl).catch(function () {}) : Promise.resolve()); }
+    if (flowUrl && window.DecompressionStream) readFlow(flowUrl.replace("-flow.gz", "-flow-door.gz")).catch(function () {});
     function both(v) { var x = v < 0 ? v + tiers[0].h.sizes.length - 1 : v, i = Math.floor(x + 1e-4); return at(i) && (x - i < .02 || at(Math.min(i + 1, tiers[0].h.sizes.length - 1))); }
     function paint() {
       var x = cur < 0 ? cur + tiers[0].h.sizes.length - 1 : cur, i = Math.floor(x + 1e-4), t = x - i, a, b = null; if (t < .02) t = 0;
