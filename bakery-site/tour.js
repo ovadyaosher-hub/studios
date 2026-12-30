@@ -40,7 +40,8 @@
   var STOPS = [["#top", 0], [0.3, 2], ["#menu", 2.3], ["#menu", 6, 1], ["#about", 7], ["#watch", 8], ["#visit", 9]];
   /* סרטון הסיור: באיזו שנייה נמצאים כשמגיעים לכל חלק באתר (אותו מבנה כמו STOPS) */
 /* באזור המוצרים (#menu) המצלמה כמעט עומדת: רק הליכה איטית לאורך המאפים. הפניות הגדולות לפניו ואחריו */
-  var FILM = [["#top", 0], ["#menu", 7.2], ["#menu", 11, 1], [".foot", 24.4]];
+  /* הפנייה שמאלה בחוץ (15.2 עד 21.4) קצרה: בטלפון בערך החלקה אחת, במחשב שתי שורות של סרטונים */
+  var FILM = [["#top", 0], ["#menu", 7.2], ["#menu", 11, 1], [".vcard:nth-child(2)", 15.2], [".vcard:nth-child(4)", 21.4], [".foot", 24.8]], FILM_WIDE = [["#top", 0], ["#menu", 7.2], ["#menu", 11, 1], [".vcard:nth-child(1)", 15.2], [".vcard:nth-child(5)", 21.4], [".foot", 24.8]];
   /* כמה גלילה כל חלק נשאר במקומו (בגובה מסך), ובאיזה גובה במסך: 0 = למעלה, 1 = למטה */
   /* בפתיחה הלוגו והכיתוב נשארים במקומם והפס השחור מחליק מעליהם עד שהוא יוצא. משם העמוד והמצלמה ממשיכים יחד */
   var drifts = [];
@@ -202,8 +203,8 @@
     W = r.width; H = r.height; if (t !== tall) { tall = t; seen = {}; if (gl3) gl3.reset(); }
     if (dustC.width !== Math.round(W) || dustC.height !== Math.round(H)) { dustC.width = W; dustC.height = H; }
     place();
-    function spots(list) { return list.map(function (s) { if (typeof s[0] === "number") return [s[0] * H, s[1]]; var b = document.querySelector(s[0]).getBoundingClientRect(); return [s[0] === "#top" ? 0 : (s[2] ? b.bottom - H * .7 : b.top - H * .25) + y, s[1]]; }); }
-    marks = spots(STOPS); reel = spots(FILM);
+    function spots(list) { return list.map(function (s) { if (typeof s[0] === "number") return [s[0] * H, s[1]]; var n = document.querySelector(s[0]), b = n.getBoundingClientRect(), o = 0; if (/vcard/.test(s[0])) { for (; n; n = n.offsetParent) o += n.offsetTop; return [o - H * .35, s[1]]; } return [s[0] === "#top" ? 0 : (s[2] ? b.bottom - H * .7 : b.top - H * .25) + y, s[1]]; }); }
+    marks = spots(STOPS); reel = spots(tall ? FILM : FILM_WIDE);
     var end = document.documentElement.scrollHeight - H; marks.forEach(function (m, i) { if (i) m[0] = Math.max(m[0], marks[i - 1][0] + 1); }); var z = marks[marks.length - 1]; if (z[0] > end) z[0] = Math.max(end, marks[marks.length - 2][0] + 1);
     endY = Math.max(1, end); reel.forEach(function (m, i) { m[0] = Math.min(m[0], endY - (reel.length - 1 - i)); if (i) m[0] = Math.max(m[0], reel[i - 1][0] + 1); });
     var fb = document.querySelector(".foot"); if (fb) { fb = fb.getBoundingClientRect(); strip = [fb.top + y, fb.bottom + y]; }
