@@ -11,6 +11,8 @@
   var SET = {
     zoom: 0.16,    // כמה המצלמה מתקדמת בתוך כל תמונה, גם בזמן ההחזקה
     depth: 1,      // עוצמת הפרלקסה (0 = בלי)
+    /* תנועת המצלמה בסרטון, באחוזים מרוחב התמונה: soft = כמה רכה העצירה (קטן = רך יותר), speed = מהירות מרבית לשנייה, start = כמה מהר היא מתחילה לזוז */
+    soft: 2.2, speed: 36, start: 90,
     glide: 7,      // רכות הגלילה: קטן יותר = המצלמה ממשיכה לגלוש יותר זמן
     dust: 26,
     veil: [0.2, 0.5],  // כהות הרקע: כשרואים רק את הסיור, וכשיש מעליו טקסט
@@ -34,12 +36,19 @@
   /* באיזו תמונה נמצאים כשמגיעים לכל חלק באתר. מספר במקום שם = חלק מגובה המסך */
   var STOPS = [["#top", 0], [0.3, 2], ["#menu", 2.3], ["#menu", 6, 1], ["#about", 7], ["#watch", 8], ["#visit", 9]];
   /* סרטון הסיור: באיזו שנייה נמצאים כשמגיעים לכל חלק באתר (אותו מבנה כמו STOPS) */
-  var FILM = [["#top", 0], ["#menu", 6.4], ["#menu", 14.4, 1], ["#about", 18.4], ["#watch", 24], ["#visit", 30.4], ["end", 34.3]];
+/* באזור המוצרים (#menu) המצלמה כמעט עומדת: רק הליכה איטית לאורך המאפים. הפניות הגדולות לפניו ואחריו */
+  var FILM = [["#top", 0], ["#menu", 7.2], ["#menu", 11, 1], ["#about", 14.4], ["#watch", 18.4], ["end", 22.4]];
+  /* כמה המצלמה זזה עד כל פריים שמיני, באחוזים מרוחב התמונה. כך אותה גלילה מזיזה אותה אותו מרחק, גם בפנייה וגם בהליכה */
+  var PATH = [0.0,0.7,1.7,3.1,4.7,6.2,7.8,9.5,11.2,13.0,14.8,16.2,17.6,18.8,19.7,20.5,23.5,26.8,30.2,33.7,38.0,46.9,59.1,70.6,78.4,82.7,86.5,90.1,93.0,94.7,96.6,98.7,101.1,103.6,106.5,109.4,112.5,115.9,119.3,122.2,124.5,127.9,132.5,138.7,147.0,157.3,168.8,181.0,193.3,204.6,214.5,222.6,229.0,233.8,236.9,238.3,240.9,245.4,252.4,262.6,275.7,291.2,308.1,325.0,340.6,353.3,362.5,368.0,370.7,371.9,373.5,375.9,378.7,382.8,388.3,396.1,406.9,419.7,433.6,446.8,457.8,465.4,469.7,471.9,473.0,474.2,475.5,477.4,480.8,486.1,493.1,501.5,510.8,520.5,530.0,539.0,547.2,554.2,559.8,563.5,566.4,570.4,575.7,582.2,589.7,597.7,605.9,614.0,621.6,628.4,634.2,638.8,642.1,644.5,646.2,647.4,649.2,651.9,657.4,667.3,682.3,701.9,723.9,745.3,762.6,774.3,781.0,784.3,785.7,786.4], STEP = 8 / 30;
+  function moved(t) { var x = clamp(t / STEP, 0, PATH.length - 1), i = Math.min(PATH.length - 2, Math.floor(x)); return lerp(PATH[i], PATH[i + 1], x - i); }
+  function when(m) { var a = 0, b = PATH.length - 1; while (b - a > 1) { var c = (a + b) >> 1; if (PATH[c] <= m) a = c; else b = c; } return (a + clamp((m - PATH[a]) / Math.max(1e-6, PATH[b] - PATH[a]))) * STEP; }
+  var FILM_FOOT = 26.4;   // כל עוד הפס החום של התחתית על המסך, המצלמה נשארת בחוץ ליד השולחנות. החזרה לדלת מתחילה רק אחרי שהוא עבר
+  var FILM_END = 34.35;   // סוף הסיבוב: אותה דלת כמו בשנייה 0. מגיעים לשם כשממשיכים לגלול אחרי תחתית האתר
   /* שם הסצנה שמופיע לרגע בתחתית: [מאיזו שנייה, שם] */
   var SCENES = [[0, ""], [3, "ברוכים הבאים"], [5.6, "המאפים החמים"], [9.1, "מדפי הלחם"], [12.1, "הקופה והקינוחים"], [16, "יוצאים החוצה"], [22.5, "הישיבה בחוץ"], [32, "חוזרים לכניסה"]];
   var DIR = "tour/", CROP = 932 / 1664, AR = 1664 / 936, N = SHOTS.length;
 
-  var calm = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false }, still = calm.matches;
+  var calm = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false }, root = document.documentElement, still = calm.matches || root.classList.contains("a11y-still");
   var phone = Math.min(screen.width || innerWidth, innerWidth) < 800;
   function clamp(x, a, b) { return Math.min(b === undefined ? 1 : b, Math.max(a || 0, x)); }
   function ease(t) { return t * t * (3 - 2 * t); }
@@ -158,14 +167,39 @@
   var CUM = [0]; for (var c = 0; c < N - 1; c++) CUM.push(CUM[c] + SHOTS[c].next[2]);
   function toCum(p) { var i = Math.min(N - 2, Math.floor(p)); return lerp(CUM[i], CUM[i + 1], p - i); }
   function toPos(q) { for (var i = 0; i < N - 1; i++) if (q <= CUM[i + 1]) return i + (q - CUM[i]) / (CUM[i + 1] - CUM[i]); return N - 1; }
+  /* ---- לולאה: אחרי שנעצרים בתחתית וממשיכים לגלול, מגיע שוב המסך הראשון, והגלילה עוברת בלי קפיצה לתחילת האתר ----
+     ההמשך נוסף רק כשנחים בתחתית, ולכן התחתית והקישורים שבה נשארים נגישים. הסל והחיפוש לא נטענים מחדש. */
+  var strip = [1e9, 1e9], loop = null, loopY = 0, restT = 0, touching = false, hand = false;   // hand: גוללים בגלגלת או באצבע. במקלדת ובקורא מסך אין לולאה
+  function pageH() { return document.documentElement.scrollHeight - (loop ? loop.offsetHeight : 0); }
+  function rest(ms) { clearTimeout(restT); restT = setTimeout(arm, ms || 250); }
+  function arm() {
+    restT = 0; if (loop || !hand || still || touching || !film || !film.on || document.getElementById("main").inert || Math.abs(window.scrollY - (document.documentElement.scrollHeight - innerHeight)) > 3) return;
+    loop = el("div", "tour-loop"); loop.setAttribute("aria-hidden", "true");
+    [".hero", ".marquee"].forEach(function (q) { loop.appendChild(document.querySelector(q).cloneNode(true)); });
+    [].forEach.call(loop.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); }); loop.querySelector(".hero").removeAttribute("id");
+    [].forEach.call(loop.querySelectorAll("a"), function (n) { n.tabIndex = -1; }); var hc = loop.querySelector(".hero-content"); hc.style.opacity = ""; hc.style.transform = "";
+    loop.addEventListener("click", function (e) { var a = e.target.closest("a[href^='#']"); if (!a) return; e.preventDefault(); var to = document.querySelector(a.getAttribute("href")); home(0); to.scrollIntoView(); });
+    var foot = document.querySelector(".foot"); foot.parentNode.insertBefore(loop, foot.nextSibling); mq(document.querySelector(".mq-track"), loop.querySelector(".mq-track")); measure();
+  }
+  function disarm() { if (!loop) return; loop.remove(); loop = null; measure(); }
+  function mq(from, to) { if (!from || !to || !from.getAnimations) return; var a = from.getAnimations()[0], b = to.getAnimations()[0]; if (a && b) b.currentTime = a.currentTime; }
+  function home(y) { mq(loop.querySelector(".mq-track"), document.querySelector(".mq-track")); if (film && film.wrap) film.wrap(); window.scrollTo({ top: y, behavior: "instant" }); disarm(); wake(); }
+  function onScroll() {
+    var y = window.scrollY;
+    if (loop) { if (y >= loopY) return home(y - loopY); if (y < pageH() - 2 * H) disarm(); }
+    else rest();
+    wake();
+  }
   function measure() {
     var r = stage.getBoundingClientRect(), t = r.width / r.height < .95, y = window.scrollY;
     W = r.width; H = r.height; if (t !== tall) { tall = t; seen = {}; if (gl3) gl3.reset(); }
     if (dustC.width !== Math.round(W) || dustC.height !== Math.round(H)) { dustC.width = W; dustC.height = H; }
-    function spots(list) { return list.map(function (s) { if (s[0] === "end") return [document.documentElement.scrollHeight - H, s[1]]; if (typeof s[0] === "number") return [s[0] * H, s[1]]; var b = document.querySelector(s[0]).getBoundingClientRect(); return [s[0] === "#top" ? 0 : (s[2] ? b.bottom - H * .7 : b.top - H * .25) + y, s[1]]; }); }
+    function spots(list) { return list.map(function (s) { if (s[0] === "end") return [pageH() - H, s[1]]; if (typeof s[0] === "number") return [s[0] * H, s[1]]; var b = document.querySelector(s[0]).getBoundingClientRect(); return [s[0] === "#top" ? 0 : (s[2] ? b.bottom - H * .7 : b.top - H * .25) + y, s[1]]; }); }
     marks = spots(STOPS); reel = spots(FILM);
-    var end = document.documentElement.scrollHeight - H; marks.forEach(function (m, i) { if (i) m[0] = Math.max(m[0], marks[i - 1][0] + 1); }); var z = marks[marks.length - 1]; if (z[0] > end) z[0] = Math.max(end, marks[marks.length - 2][0] + 1);
+    var end = pageH() - H; marks.forEach(function (m, i) { if (i) m[0] = Math.max(m[0], marks[i - 1][0] + 1); }); var z = marks[marks.length - 1]; if (z[0] > end) z[0] = Math.max(end, marks[marks.length - 2][0] + 1);
     endY = Math.max(1, end); reel.forEach(function (m, i) { m[0] = Math.min(m[0], endY - (reel.length - 1 - i)); if (i) m[0] = Math.max(m[0], reel[i - 1][0] + 1); });
+    if (loop) { loopY = loop.querySelector(".hero").getBoundingClientRect().top + y; reel.push([endY + H, FILM_FOOT], [Math.max(endY + H + 1, loopY), FILM_END]); }
+    var fb = document.querySelector(".foot"); if (fb) { fb = fb.getBoundingClientRect(); strip = [fb.top + y, fb.bottom + y]; }
     /* הפייד: מתחיל קצת מעל "חיפוש מוצר" ונגמר קצת אחרי "מהמטבח אל הצלחת" */
     var m0 = main.getBoundingClientRect().top, f0 = document.querySelector(".tools-row").getBoundingClientRect().top - m0 - 70, f1 = document.getElementById("watch-h").getBoundingClientRect().bottom - m0 + 150;
     fade.style.top = f0 + "px"; fade.style.height = Math.max(0, f1 - f0) + "px";
@@ -173,7 +207,7 @@
   }
   function where(y) { for (var i = 1; i < marks.length; i++) if (y < marks[i][0]) return toPos(lerp(toCum(marks[i - 1][1]), toCum(marks[i][1]), clamp((y - marks[i - 1][0]) / (marks[i][0] - marks[i - 1][0])))); return N - 1; }
 
-  function second(y) { for (var i = 1; i < reel.length; i++) if (y < reel[i][0]) return lerp(reel[i - 1][1], reel[i][1], clamp((y - reel[i - 1][0]) / (reel[i][0] - reel[i - 1][0]))); return reel[reel.length - 1][1]; }
+  function second(y) { for (var i = 1; i < reel.length; i++) if (y < reel[i][0]) return when(lerp(moved(reel[i - 1][1]), moved(reel[i][1]), clamp((y - reel[i - 1][0]) / (reel[i][0] - reel[i - 1][0])))); return reel[reel.length - 1][1]; }
   /* שם הסצנה: מופיע לרגע כשנכנסים אליה, ולא חוסם לחיצות */
   var tag = el("div", "tour-scene", document.body), scene = -1, tagT = 0; tag.setAttribute("aria-hidden", "true");
   function name(t) {
@@ -183,6 +217,7 @@
   }
 
   function shade(y) {
+    tag.classList.toggle("off", y + H > strip[0] && y < strip[1]);   // שם הסצנה לא מכסה את הקישורים בפס התחתון
     /* כהות לפי כמה מהמסך מכוסה בתוכן */
     var c = 0; covers.forEach(function (r) { c += Math.max(0, Math.min(r[1], y + H) - Math.max(r[0], y)); });
     veil.style.opacity = lerp(SET.veil[0], SET.veil[1], ease(clamp(c / H * 1.5))).toFixed(3);
@@ -193,7 +228,8 @@
     raf = 0; var raw = last ? (now - last) / 1000 : 0, dt = Math.min(.1, raw || .016), y = window.scrollY; shade(y);
     goal = still ? SET.still : where(y);
     var d = goal - pos, busy = !still && pos >= 0 && Math.abs(d) > .0012; pos = busy ? pos + d * (1 - Math.exp(-dt * SET.glide)) : goal;
-    if (film && film.on) { var sec = second(y); film.seek(sec); name(sec); last = 0; return; }
+    /* כל עוד יש סרטון (או שהוא בדרך) התמונות לא רצות. עד הפריים הראשון רואים את אותה דלת כתמונה */
+    if (film && !film.dead) { var sec = second(y); film.seek(sec); if (film.on && !film.named) name(sec); last = 0; return; }
     if (view === gl3 && gl3 && raw && raw < .5) { slow = clamp(slow + (raw > .045 ? 1 : -1), 0, 90); if (slow === 90) { slow = 0; if (quality > .6) quality -= .25; else gl3.off(); } }
     var a = Math.min(N - 1, Math.floor(pos)), f = pos - a, b = null, mix = 0, ahead = goal >= pos ? 1 : -1;
     if (a + 1 < N && !still) { var t = SHOTS[a].next; mix = ease(clamp((f - t[0]) / t[1])); if (mix >= 1) { a++; mix = 0; } else if (mix > 0) b = a + 1; }
@@ -213,21 +249,154 @@
 
   /* ---- JOURNEY_VIDEO: סרטון הליכה אמיתי, הזמן בו נקבע לפי הגלילה ----
      התמונות נשארות עד שהסרטון באמת מוכן, וחוזרות אם הוא לא נטען או נתקע. */
-  function makeFilm(src) {
-    var v = document.createElement("video"), self = { on: false }, want = 0, blob = null; v.className = "tour-video"; v.muted = true; v.playsInline = true; v.preload = "auto"; v.tabIndex = -1; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.disableRemotePlayback = true;
-    function drop() { if (self.dead) return; self.dead = true; self.on = false; clearTimeout(timer); v.classList.remove("on"); v.removeAttribute("src"); v.load(); v.remove(); if (blob) URL.revokeObjectURL(blob); stage.classList.remove("film"); wake(); }
-    var timer = setTimeout(function () { if (!self.on) drop(); }, 60000);
-    function step() { if (self.dead || !v.duration || v.seeking) return; var t = Math.min(want, Math.max(0, v.duration - .05)); if (Math.abs(v.currentTime - t) > .02) { var d = t - v.currentTime; v.currentTime = Math.abs(d) < .04 ? t : v.currentTime + d * .45; } }
-    self.seek = function (p) { want = p; step(); };
-    v.addEventListener("seeked", function () { if (!self.on && !self.dead && v.readyState >= 2) show(); step(); });
-    v.addEventListener("loadeddata", function () { want = second(window.scrollY); if (isFinite(v.duration) && v.duration > 0) v.currentTime = Math.max(.001, Math.min(want, v.duration - .05)); else drop(); });
-    v.addEventListener("error", function () { if (blob && !self.dead) { URL.revokeObjectURL(blob); blob = null; v.src = src; } else drop(); });
-    function show() { self.on = true; clearTimeout(timer); v.classList.add("on"); stage.classList.add("film"); if (gl3 && !gl3.dead) setTimeout(function () { if (self.on) gl3.reset(); }, 800); wake(); }
-    /* אייפון מציג פריימים רק אחרי play אחד בתוך נגיעה */
-    window.addEventListener("touchend", function () { if (self.dead) return; var p = v.play(); if (p && p.then) p.then(function () { v.pause(); step(); }, function () {}); }, { once: true, passive: true });
-    stage.insertBefore(v, glow);
-    /* הורדה מלאה נותנת קפיצות זמן חלקות גם בשרת בלי תמיכה בטווחים */
-    fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { if (self.dead) return; blob = URL.createObjectURL(b); v.src = blob; }, function () { if (!self.dead) v.src = src; });
+  /* נגן רציף: הסרטון ארוז כפריימים, מגיע בזרימה מההתחלה, ומפוענח בזיכרון סביב מקום הגלילה.
+     אין קפיצות זמן בתוך וידאו, ולכן התנועה חלקה גם אחורה. urls: קלה ואז חדה. */
+  function makeReel(urls, flowUrl, onfail) {
+    var self = { on: false }, cv = el("canvas", "tour-video"), cx = null, draw, flow = null, flowing = false, tiers = [], cache = {}, cur = 0, begun = false, goal = 0, dir = 1, drawn = -1, drawnTier = -1, busy = false, id = 0, prev = 0, bad = 0, fps = 30, G = 8, guard = 0;
+    stage.insertBefore(cv, glow);
+    function fail() { if (self.dead) return; self.dead = true; self.on = false; clearTimeout(guard); cv.remove(); for (var g in cache) free(g); tiers.forEach(function (t) { t.stop = true; try { t.dec.close(); } catch (e) {} }); onfail(); }
+    function free(g) { cache[g].f.forEach(function (b) { if (b && b.close) b.close(); }); delete cache[g]; }
+    function load(k) {
+      var t = tiers[k] = { n: 0 }, buf = null, got = 0, head = [], hl = 0;
+      function feed(u) {
+        if (!buf) {
+          head.push(u); hl += u.length; if (hl < 4) return; var a = new Uint8Array(hl), o = 0; head.forEach(function (x) { a.set(x, o); o += x.length; }); head = [a];
+          var L = new DataView(a.buffer).getUint32(0, true); if (hl < 4 + L) return;
+          t.h = JSON.parse(new TextDecoder().decode(a.subarray(4, 4 + L))); t.off = [0]; t.h.sizes.forEach(function (z, i) { t.off.push(t.off[i] + z); }); fps = t.h.fps; G = t.h.gop;
+          buf = t.buf = new Uint8Array(t.off[t.h.sizes.length]); u = a.subarray(4 + L);
+        }
+        buf.set(u, got); got += u.length; var N = t.h.sizes.length; while (t.n < N && t.off[t.n + 1] <= got) t.n++; if (!k && (t.n > 90 || t.n === N)) loadFlow();
+        if (!self.on && !guard && t.n >= G) guard = setTimeout(function () { if (!self.on) fail(); }, 8000);
+        kick();
+      }
+      fetch(urls[k], { priority: k ? "low" : "high" }).then(function (r) {
+        if (!r.ok) throw 0; if (!r.body) return r.arrayBuffer().then(function (b) { feed(new Uint8Array(b)); });
+        var rd = r.body.getReader(); return (function next() { return rd.read().then(function (x) { if (t.stop) { rd.cancel(); return; } if (x.done) return; feed(x.value); return next(); }); })();
+      }).then(function () { var c = navigator.connection; if (!self.dead && urls[k + 1] && !(c && c.saveData)) load(k + 1); }).catch(function () { if (!k && !self.on) fail(); });
+    }
+    function top() { return tiers.length ? tiers[0].n - 1 : -1; }
+    function best(g) { for (var k = tiers.length - 1; k >= 0; k--) { var t = tiers[k]; if (t.h && t.n >= Math.min((g + 1) * G, t.h.sizes.length)) return k; } return -1; }
+    /* במכשיר חלש הגרסה הקלה מוצגת בזמן תנועה מהירה, והחדה חוזרת כשמאטים */
+    function pick(g) { var k = best(g); return k > 0 && tiers[k].ms > 110 && Math.abs(speed) > 8 && tiers[0].n >= Math.min((g + 1) * G, tiers[0].h.sizes.length) ? 0 : k; }
+    function decoder(t) {
+      if (t.dec && t.dec.state === "configured") return t.dec;
+      t.dec = new VideoDecoder({ output: function (f) { t.out(f); }, error: function () {} }); t.dec.configure({ codec: t.h.codec, codedWidth: t.h.w, codedHeight: t.h.h, optimizeForLatency: true }); return t.dec;
+    }
+    function keep(f) { return createImageBitmap(f).then(function (b) { f.close(); return b; }, function (e) { f.close(); throw e; }); }
+    function decode(g, k) {
+      var t = tiers[k], t0 = performance.now(), a = g * G, b = Math.min(a + G, t.h.sizes.length), P = []; busy = true;
+      t.out = function (f) { var i = Math.round(f.timestamp * fps / 1e6) - a; P[i] = keep(f); };
+      Promise.resolve().then(function () {
+        var d = decoder(t); for (var i = a; i < b; i++) d.decode(new EncodedVideoChunk({ type: i === a ? "key" : "delta", timestamp: Math.round(i * 1e6 / fps), data: t.buf.subarray(t.off[i], t.off[i + 1]) }));
+        return d.flush();
+      }).then(function () { return Promise.all(P); }).then(function (f) { if (f.length < b - a) throw 0; bad = 0; t.ms = (t.ms || 0) * .6 + (performance.now() - t0) * .4; if (self.dead) return; if (cache[g]) free(g); cache[g] = { f: f, k: k }; })
+        .catch(function () { try { t.dec.close(); } catch (e) {} t.dec = null; if (++bad > 3) fail(); }).then(function () { busy = false; kick(); });
+    }
+    /* קודם הקטע שרואים, אחר כך הבאים בכיוון הגלילה. כשעומדים, הגרסה החדה מחליפה את הקלה */
+    function pump() {
+      if (busy || self.dead || !begun) return; var g = Math.floor(ix(cur) / G), M = Math.ceil(tiers[0].h.sizes.length / G), L = [g, g + dir, g + 2 * dir, g - dir].map(function (v) { return v >= M ? v - M : v; }), i, k, rest = Math.abs(goal - cur) < 1;
+      for (var c in cache) if (L.indexOf(+c) < 0) free(c);
+      for (i = 0; i < L.length; i++) if (L[i] >= 0 && !cache[L[i]] && (k = pick(L[i])) >= 0) return decode(L[i], k);
+      if (rest) for (i = 0; i < L.length; i++) if (cache[L[i]] && (k = best(L[i])) > cache[L[i]].k) return decode(L[i], k);
+    }
+    /* אחרי מעבר הלולאה המקום שלילי לרגע: זה סוף הסרטון, וממשיכים ממנו קדימה אל ההתחלה */
+    function ix(x) { var i = Math.round(x); return i < 0 && tiers[0].h ? Math.max(0, i + tiers[0].h.sizes.length - 1) : i; }
+    function at(i) { var c = cache[Math.floor(i / G)]; return c && c.f[i % G]; }
+    /* מצייר נקודה בין שני פריימים: מזיז כל אחד מהם לאורך התנועה שבין שניהם, ולכן גם תזוזה של חצי פיקסל נראית */
+    function painter() {
+      var gl = cv.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" }); if (!gl) return null;
+      function sh(t, x) { var o = gl.createShader(t); gl.shaderSource(o, x); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw 0; return o; }
+      var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 q;void main(){q=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision highp float;varying vec2 q;uniform sampler2D A,B,F;uniform float t,k;void main(){vec2 f=vec2(0.);if(k>0.){vec4 c=texture2D(F,q);f=(vec2(c.r,c.a)*255.-128.)/127.*k;}gl_FragColor=t<=0.?texture2D(A,q):vec4(mix(texture2D(A,q-f*t).rgb,texture2D(B,q+f*(1.-t)).rgb,t),1.);}"));
+      gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw 0; gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "p"); gl.linkProgram(pr); gl.useProgram(pr); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      var u = {}; ["A", "B", "F", "t", "k"].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); }); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.F, 2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      function tex() { var x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (v) { gl.texParameteri(gl.TEXTURE_2D, v[0], v[1]); }); return x; }
+      var pool = [{ x: tex() }, { x: tex() }, { x: tex() }], ft = tex(), fi = -1, n = 0;
+      function use(b, unit) {
+        var s = pool.filter(function (v) { return v.b === b; })[0]; gl.activeTexture(gl.TEXTURE0 + unit);
+        if (s) gl.bindTexture(gl.TEXTURE_2D, s.x); else { s = pool.slice().sort(function (v, w) { return (v.n || 0) - (w.n || 0); })[0]; gl.bindTexture(gl.TEXTURE_2D, s.x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); s.b = b; } s.n = ++n;
+      }
+      cv.addEventListener("webglcontextlost", function () { if (!self.dead) fail(); });
+      return function (a, b, i, t) {
+        if (cv.width !== a.width || cv.height !== a.height) { cv.width = a.width; cv.height = a.height; } gl.viewport(0, 0, cv.width, cv.height);
+        use(a, 0); if (b) use(b, 1); var k = 0;
+        if (b && flow) { k = flow.s[i]; if (fi !== i) { fi = i; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ft); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE_ALPHA, flow.w, flow.h, 0, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE, flow.at(i)); } }
+        gl.uniform1f(u.t, b ? t : 0); gl.uniform1f(u.k, k); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+    }
+    /* מפת התנועה בין כל שני פריימים: קובץ אחד קטן, יורד אחרי תחילת הסרטון. עד שהוא מגיע מוצג הפריים הקרוב */
+    function loadFlow() {
+      if (!flowUrl || !window.DecompressionStream || flow || flowing) return; flowing = true;
+      fetch(flowUrl).then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); }).then(function (B) {
+        var d = new DataView(B), n = d.getUint32(0, true), w = d.getUint32(4, true), h = d.getUint32(8, true), q = new Uint8Array(B, 12 + 4 * n), out = new Uint8Array(w * h * 2);
+        flow = { w: w, h: h, n: n, s: new Float32Array(B.slice(12, 12 + 4 * n)), at: function (i) { for (var c = 0; c < 2; c++) for (var y = 0; y < h; y++) { var o = ((i * 2 + c) * h + y) * w, v = 0; for (var x = 0; x < w; x++) { v = (v + q[o + x]) & 255; out[(y * w + x) * 2 + c] = v; } } return out; } }; drawn = -1; kick();
+      }).catch(function () {});
+    }
+    function both(v) { var x = v < 0 ? v + tiers[0].h.sizes.length - 1 : v, i = Math.floor(x + 1e-4); return at(i) && (x - i < .02 || at(Math.min(i + 1, tiers[0].h.sizes.length - 1))); }
+    function paint() {
+      var x = cur < 0 ? cur + tiers[0].h.sizes.length - 1 : cur, i = Math.floor(x + 1e-4), t = x - i, a, b = null; if (t < .02) t = 0;
+      if (t && draw && flow && i < flow.n) b = at(i + 1); if (!b && t) { i = Math.round(x); t = 0; }
+      a = at(i); if (!a) return false; var k = cache[Math.floor(i / G)].k; if (drawn === i + t && k === drawnTier) return true;
+      if (draw === undefined) { try { draw = painter(); } catch (e) { fail(); return false; } if (!draw) cx = cv.getContext("2d"); }
+      if (draw) draw(a, b, i, t); else { if (cv.width !== a.width || cv.height !== a.height) { cv.width = a.width; cv.height = a.height; } cx.drawImage(a, 0, 0); }
+      drawn = i + t; drawnTier = k;
+      if (!self.on) { self.on = true; clearTimeout(guard); cv.classList.add("on"); stage.classList.add("film"); wake(); } return true;
+    }
+    /* המצלמה: מאיצה בעדינות עד מהירות נעימה ומאטה לקראת היעד, ולכן קליקים של הגלגלת מתחברים לתנועה אחת. בגלילה ארוכה היא מהירה יותר */
+    var PERIOD = moved(1e9), place = 0, speed = 0, wait = 0, holds = 0;
+    function tick(now) {
+      id = 0; if (self.dead) return; var dt = prev ? Math.min(.05, (now - prev) / 1000) : .016, end = Math.min(goal, top()); prev = now;
+      if (end < 0) { prev = 0; return; } var to = moved(end / fps); if (!begun) { begun = true; cur = end; place = to; }
+      var d = to - place, far = Math.abs(d), max = Math.min(160, Math.max(SET.speed, far * .3, (far - 250) * 1.2)), acc = Math.max(SET.start, far * 1.2), aim = clamp(d * SET.soft, -max, max), was = [place, cur];
+      speed += clamp(aim - speed, -acc * dt, acc * dt); var rest = far < .03 && Math.abs(speed) < .15; if (rest) speed = 0;
+      place = rest ? to : place + speed * dt; if (far >= .2) dir = speed >= 0 ? 1 : -1;
+      cur = rest ? end : place < 0 ? when(place + PERIOD) * fps - (tiers[0].h.sizes.length - 1) : when(place) * fps;
+      /* הפריים עוד לא מוכן: מחכים לו רגע במקום לדלג */
+      if (!both(cur) && both(was[1]) && (wait += dt) < .25) { place = was[0]; cur = was[1]; holds++; } else wait = 0;
+      var ok = paint(); pump(); if (self.on) name(ix(cur) / fps); if (!rest || !ok) kick(); else prev = 0;
+    }
+    function kick() { if (!id && !self.dead) id = requestAnimationFrame(tick); }
+    self.seek = function (t) { goal = Math.max(0, t * fps); kick(); };
+    self.stop = function () { onfail = function () {}; fail(); };
+    self.wrap = function () { if (begun && tiers[0].h && cur > 60) { cur -= tiers[0].h.sizes.length - 1; place -= PERIOD; dir = 1; goal = 0; } };
+    self.named = true;
+    self.info = function () { return { cur: cur, goal: goal, drawn: drawn, tier: drawnTier, holds: holds, flow: !!flow, loaded: tiers.map(function (t) { return t.n; }) }; };
+    window.__reel = self; load(0); return self;
+  }
+
+  /* גיבוי לדפדפן בלי פענוח פריימים: תגית וידאו רגילה */
+  function makeFilm(src, lite, onfail) {
+    /* קודם גרסה קלה שמתחילה לזרום מיד, ואחריה הגרסה החדה מחליפה אותה באותה שנייה בדיוק */
+    var self = { on: false }, want = second(window.scrollY), clips = [], cur = null;
+    function clip(url, first) {
+      var v = document.createElement("video"), c = { v: v, dead: false, blob: null, shown: false }; clips.push(c);
+      v.className = "tour-video"; v.muted = true; v.playsInline = true; v.preload = "auto"; v.tabIndex = -1; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.disableRemotePlayback = true;
+      c.end = function () { if (c.dead) return; c.dead = true; clearTimeout(c.timer); v.removeAttribute("src"); v.load(); v.remove(); if (c.blob) URL.revokeObjectURL(c.blob); };
+      c.step = function () { if (c.dead || !v.duration || v.seeking) return; var t = Math.min(want, Math.max(0, v.duration - .05)), d = t - v.currentTime; if (Math.abs(d) > .02) v.currentTime = Math.abs(d) < .04 || !c.shown ? t : v.currentTime + d * .45; else if (!c.shown && v.readyState >= 2) show(); };
+      function show() {
+        if (c.shown || c.dead) return; c.shown = true; clearTimeout(c.timer); var old = cur; cur = c; self.on = true; v.classList.add("on"); stage.classList.add("film");
+        if (old) setTimeout(old.end, 900); else if (gl3 && !gl3.dead) setTimeout(function () { if (self.on) gl3.reset(); }, 800);
+        if (first && src !== url) sharp(); wake();
+      }
+      function fail() { if (c.dead) return; c.end(); if (first && src !== url && !self.on) { clip(src, true); return; } if (cur === c) { cur = null; self.on = false; } if (!self.on && !self.dead) { self.dead = true; onfail(); } }
+      c.timer = setTimeout(fail, first ? 25000 : 180000);
+      v.addEventListener("seeked", c.step); v.addEventListener("canplay", c.step);
+      v.addEventListener("loadeddata", function () { if (isFinite(v.duration) && v.duration > 0) { v.currentTime = Math.max(.001, Math.min(want, v.duration - .05)); prime(); } else fail(); });
+      v.addEventListener("error", fail);
+      /* אייפון מציג פריימים רק אחרי play אחד. סרטון מושתק מותר גם בלי נגיעה, ואם לא, מחכים לנגיעה */
+      function prime() { if (c.dead) return; var p = v.play(); if (p && p.then) p.then(function () { v.pause(); c.step(); }, function () {}); }
+      window.addEventListener("touchend", prime, { once: true, passive: true });
+      stage.insertBefore(v, glow);
+      if (first) v.src = url;
+      else fetch(url, { priority: "low" }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { if (c.dead) return; c.blob = URL.createObjectURL(b); v.src = c.blob; }).catch(fail);
+    }
+    /* הגרסה החדה יורדת רק אחרי שהקלה ירדה כולה, כדי שלא יתחרו על הרשת */
+    function sharp() { var n = 0, w = setInterval(function () { var v = cur && cur.v, b = v && v.buffered; if (++n > 20 || (b && b.length && b.end(b.length - 1) >= v.duration - .5 && b.start(0) < .5 && b.length === 1)) { clearInterval(w); clip(src, false); } }, 500); }
+    self.seek = function (t) { want = t; clips.forEach(function (c) { if (c === cur || !c.shown) c.step(); }); };
+    self.stop = function () { onfail = function () {}; self.dead = true; self.on = false; cur = null; clips.slice().forEach(function (c) { c.end(); }); };
+    self.wrap = function () { want = 0; clips.forEach(function (c) { if (c.v.readyState) c.v.currentTime = .001; }); };
+    clip(lite || src, true);
     return self;
   }
 
@@ -249,15 +418,38 @@
   function wakeImgs() { [].forEach.call(rings.querySelectorAll(".ring-img"), function (i) { if (i.loading !== "eager") { i.decoding = "sync"; i.loading = "eager"; } }); }
   if (rings) { wakeImgs(); if ("MutationObserver" in window) new MutationObserver(wakeImgs).observe(rings, { childList: true }); }
 
+  /* התמונות: רק אם אין סרטון או שהוא נכשל */
+  function photos() {
+    stage.classList.remove("film", "wait"); stage.style.backgroundImage = "";
+    if (!still && window.WebGLRenderingContext) try { gl3 = makeGL(); if (gl3) { var off = gl3.off; gl3.off = function () { gl3.dead = true; off(); }; cv.addEventListener("webglcontextlost", function () { gl3.dead = true; wake(); }); } } catch (e) { gl3 = null; }
+    wake();
+  }
+  function startFilm() {
+    var m = tall && CFG.JOURNEY_FRAMES_PHONE, F = m ? CFG.JOURNEY_FRAMES_PHONE : CFG.JOURNEY_FRAMES, src = m ? CFG.JOURNEY_VIDEO_PHONE : CFG.JOURNEY_VIDEO, lite = m ? CFG.JOURNEY_VIDEO_PHONE_LITE : CFG.JOURNEY_VIDEO_LITE;
+    function plain() { film = makeFilm(src, lite, photos); wake(); }
+    if (F && F.first) { stage.classList.add("wait"); stage.style.backgroundImage = "url(" + F.first + ")"; }
+    if (F && window.VideoDecoder && window.EncodedVideoChunk && window.createImageBitmap) film = makeReel(F.packs, F.flow, plain); else plain();
+  }
+  function motion(off) {
+    if (off === still) return; still = off; clearTimeout(tagT); tag.classList.remove("on");
+    if (!off) { if (loop) disarm(); if (CFG.JOURNEY_VIDEO) startFilm(); else photos(); wake(); return; }
+    if (loop) { var y = window.scrollY, max = pageH() - innerHeight; disarm(); if (y > max) window.scrollTo({ top: max, behavior: "instant" }); }
+    if (film) { film.stop(); film = null; } if (gl3 && !gl3.dead) gl3.off(); gl3 = null; view = css; pos = -1; photos();
+  }
   function start() {
     measure();
-    if (!still && window.WebGLRenderingContext) try { gl3 = makeGL(); if (gl3) { var off = gl3.off; gl3.off = function () { gl3.dead = true; off(); }; cv.addEventListener("webglcontextlost", function () { gl3.dead = true; wake(); }); } } catch (e) { gl3 = null; }
     function again() { measure(); wake(); }
     /* התפריט משנה גובה כשמחליפים קטגוריה או מחפשים */
     if ("ResizeObserver" in window) new ResizeObserver(again).observe(document.body);
-    window.addEventListener("resize", again); window.addEventListener("load", again); window.addEventListener("scroll", wake, { passive: true });
+    window.addEventListener("resize", again); window.addEventListener("load", again); window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("touchstart", function () { touching = hand = true; }, { passive: true });
+    ["touchend", "touchcancel"].forEach(function (n) { window.addEventListener(n, function (e) { touching = e.touches.length > 0; rest(90); }, { passive: true }); });
+    window.addEventListener("wheel", function (e) { if (e.deltaY <= 0) return; hand = true; if (!loop && !restT) rest(); }, { passive: true });
+    window.addEventListener("keydown", function () { hand = false; if (loop && window.scrollY <= pageH() - innerHeight + 2) disarm(); });
+    /* כפתור הנגישות: עצירת התנועה ברקע והחזרתה, בלי לטעון מחדש את העמוד */
+    window.addEventListener("a11y:motion", function () { motion(calm.matches || root.classList.contains("a11y-still")); });
     if (calm.addEventListener) calm.addEventListener("change", function () { location.reload(); });
-    if (CFG.JOURNEY_VIDEO && !still) film = makeFilm(tall && CFG.JOURNEY_VIDEO_PHONE || CFG.JOURNEY_VIDEO);
+    if (CFG.JOURNEY_VIDEO && !still) startFilm(); else photos();
     bar(); wake();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();

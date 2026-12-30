@@ -78,3 +78,20 @@ body.tour main :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 /* שם הסצנה, מעל התפריט הצף */
 .tour-scene { position: fixed; z-index: 20; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translate(-50%, 8px); padding: 6px 16px; border-radius: 99px; background: rgba(22,13,6,.72); color: #fff; font-size: .95rem; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .35s, transform .35s; }
 .tour-scene.on { opacity: 1; transform: translate(-50%, 0); }
+/* עד שהסרטון מצויר: הפריים הראשון שלו, באותו מיקום בדיוק */
+.tour-stage.wait { background-size: cover; background-position: center; }
+canvas.tour-video { transition: none; }
+/* המשך הגלילה אחרי התחתית: רווח לסיור, ואז שוב המסך הראשון */
+.tour-loop { position: relative; padding-top: 160vh; padding-bottom: 70vh; }
+body.tour .tour-loop { --ink: #fff; --ink2: rgba(255,255,255,.82); --accent: #ffab73; color: #fff; }
+.tour-loop .hero * { animation: none !important; }
+body.tour .tour-loop .pill-light { background: #fff; color: #0f0f10; }
+.tour-loop::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 160vh; background: linear-gradient(180deg, transparent, rgba(20,12,6,.12)); } /* בלי קו במקום שבו מתחיל המסך הראשון */
+html.a11y-still .tour-dust, html.a11y-still .tour-glow { display: none; }
+/* פס תחתון דק: שורה אחת, והתפריט הצף יושב מתחתיו על הסיור ולא מכסה אותו */
+body.tour .foot { padding: 0; margin-bottom: calc(86px + max(14px, env(safe-area-inset-bottom))); }
+body.tour .foot-row { padding-block: 2px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.2rem; }
+body.tour .foot p { margin: 0; font-size: .86rem; line-height: 1.3; }
+body.tour .foot a { display: inline-block; padding: 12px 6px; }
+@media (max-width: 599px) { body.tour .foot-row { justify-content: center; text-align: center; padding-block: 8px 0; } }
+.tour-scene.off { opacity: 0 !important; }
