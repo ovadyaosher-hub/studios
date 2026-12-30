@@ -29,6 +29,7 @@
     lines.push("שם: " + f.name);
     if (f.phone) lines.push("טלפון: " + f.phone);
     lines.push("סוג: " + (f.type === "delivery" ? "משלוח" : "איסוף"));
+    if (f.type === "delivery" && f.address) lines.push("כתובת: " + f.address);
     if (f.date) lines.push("תאריך: " + f.date);
     if (f.time) lines.push("שעה: " + f.time);
     lines.push("פריטים:");
@@ -109,15 +110,25 @@
     var name = make("input"); name.type = "text"; name.autocomplete = "name"; name.required = true; name.setAttribute("aria-describedby", "cart-msg");
     var phone = make("input"); phone.type = "tel"; phone.autocomplete = "tel"; phone.setAttribute("inputmode", "tel"); phone.setAttribute("dir", "ltr");
     var type = make("select"); [["pickup", "איסוף מהמאפייה"], ["delivery", "משלוח (לתיאום)"]].forEach(function (o) { var op = make("option", "", o[1]); op.value = o[0]; type.appendChild(op); });
+    /* כתובת: מופיעה רק כשבוחרים משלוח, ואז היא חובה כמו הטלפון */
+    var addr = make("input"); addr.type = "text"; addr.autocomplete = "street-address"; addr.setAttribute("aria-describedby", "cart-msg"); var addrF = fld("כתובת למשלוח", addr); addrF.hidden = true;
+    phone.setAttribute("aria-describedby", "cart-msg");
+    type.addEventListener("change", function () { var d = type.value === "delivery"; addrF.hidden = !d; addr.required = phone.required = d; });
     var date = make("input"); date.type = "date"; date.min = todayISO(); date.value = todayISO();
     var time = make("input"); time.type = "time";
     var notes = make("textarea"); notes.rows = 2;
     var msg = make("p", "cart-msg"); msg.id = "cart-msg"; msg.setAttribute("role", "alert");
 
+    function bad(el, text) { msg.textContent = text; el.setAttribute("aria-invalid", "true"); el.focus(); return null; }
     function valid() {
-      if (!name.value.trim()) { msg.textContent = "נא למלא שם."; name.setAttribute("aria-invalid", "true"); name.focus(); return null; }
-      name.removeAttribute("aria-invalid"); msg.textContent = "";
-      return { name: name.value.trim(), phone: phone.value.trim(), type: type.value, date: date.value, time: time.value, notes: notes.value.trim() };
+      [name, phone, addr].forEach(function (e) { e.removeAttribute("aria-invalid"); });
+      if (!items.length) { msg.textContent = "ההזמנה ריקה. הוסיפו מוצר מהתפריט."; return null; }
+      if (!name.value.trim()) return bad(name, "נא למלא שם.");
+      var digits = phone.value.replace(/\D/g, ""), del = type.value === "delivery";
+      if ((del || phone.value.trim()) && (digits.length < 9 || digits.length > 13)) return bad(phone, "נא למלא מספר טלפון תקין.");
+      if (del && !addr.value.trim()) return bad(addr, "נא למלא כתובת למשלוח.");
+      msg.textContent = "";
+      return { name: name.value.trim(), phone: phone.value.trim(), type: type.value, address: addr.value.trim(), date: date.value, time: time.value, notes: notes.value.trim() };
     }
     function copyText(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
@@ -148,7 +159,7 @@
     actions.appendChild(clear);
 
     var body = make("div", "cart-body");
-    [list, totalEl, fld("שם", name), fld("טלפון (לתיאום)", phone), fld("סוג", type), fld("תאריך", date), fld("שעה", time), fld("הערות", notes), privacy(), msg, actions,
+    [list, totalEl, fld("שם", name), fld("טלפון (לתיאום)", phone), fld("סוג", type), addrF, fld("תאריך", date), fld("שעה", time), fld("הערות", notes), privacy(), msg, actions,
       make("p", "cart-note", "אין תשלום באתר. ההזמנה נשלחת למאפייה, והיא תאשר מחיר וזמינות.")].forEach(function (n) { body.appendChild(n); });
     box.appendChild(head); box.appendChild(body); host.appendChild(back); host.appendChild(box);
     document.addEventListener("keydown", onKey);

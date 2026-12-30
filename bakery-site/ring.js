@@ -75,7 +75,7 @@
   var rings = [];
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function norm(t) { return (t || "").toLowerCase().replace(/[֑-ׇ]/g, "").replace(/["'׳״]/g, "").trim(); }
+  function norm(t) { return (t || "").toLowerCase().replace(/[֑-ׇ]/g, "").replace(/["'׳״]/g, "").replace(/קרואסון|קוראסון|קורסאון|קרוסון/g, "קרואסון").replace(/רוגעלך|רוגלעך|רוגלאך/g, "רוגלך").trim(); }
   function money(n) { return "₪" + (Math.round(n * 100) / 100).toString().replace(/[.]0+$/, ""); }
   function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function rowOf(cat, p) {

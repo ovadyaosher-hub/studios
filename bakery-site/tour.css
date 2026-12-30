@@ -143,3 +143,4 @@ body.tour .tour-open > .hero { min-height: 100svh; padding-bottom: calc(var(--mq
 body.tour .hero-veil { display: none; }
 /* התזוזה העדינה של הפריטים לא תרחיב את הדף לצדדים */
 body.tour main { overflow-x: clip; }
+.cart-field[hidden] { display: none; }
