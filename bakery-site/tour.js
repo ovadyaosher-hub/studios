@@ -13,8 +13,8 @@
     depth: 1,      // עוצמת הפרלקסה (0 = בלי)
     glide: 7,      // רכות הגלילה: קטן יותר = המצלמה ממשיכה לגלוש יותר זמן
     dust: 26,
-    veil: [0.2, 0.66],  // כהות הרקע: כשרואים רק את הסיור, וכשיש מעליו טקסט
-    fade: 0.6,     // פייד מאחורי המוצרים: 0 = בלי, 1 = הרקע נעלם שם לגמרי
+    veil: [0.2, 0.5],  // כהות הרקע: כשרואים רק את הסיור, וכשיש מעליו טקסט
+    fade: 0,       // פייד מאחורי המוצרים: 0 = בלי, 1 = הרקע נעלם שם לגמרי
     still: 2       // התמונה הקבועה למי שביקש פחות תנועה במכשיר (מספר התמונה, מ-0)
   };
   /* tall / wide: נקודת המוקד לרוחב במסך עומד ובמסך רחב (0 שמאל, 1 ימין). y: המוקד לגובה במסך רחב מאוד.
@@ -34,9 +34,9 @@
   /* באיזו תמונה נמצאים כשמגיעים לכל חלק באתר. מספר במקום שם = חלק מגובה המסך */
   var STOPS = [["#top", 0], [0.3, 2], ["#menu", 2.3], ["#menu", 6, 1], ["#about", 7], ["#watch", 8], ["#visit", 9]];
   /* סרטון הסיור: באיזו שנייה נמצאים כשמגיעים לכל חלק באתר (אותו מבנה כמו STOPS) */
-  var FILM = [["#top", 0], ["#menu", 6.5], ["#menu", 15.7, 1], ["#about", 19.7], ["#watch", 25.3], ["#visit", 31.7], ["end", 35.6]];
+  var FILM = [["#top", 0], ["#menu", 6.4], ["#menu", 14.4, 1], ["#about", 18.4], ["#watch", 24], ["#visit", 30.4], ["end", 34.3]];
   /* שם הסצנה שמופיע לרגע בתחתית: [מאיזו שנייה, שם] */
-  var SCENES = [[0, ""], [3, "ברוכים הבאים"], [7.2, "המאפים החמים"], [10.4, "מדפי הלחם"], [13.4, "הקופה והקינוחים"], [17.3, "יוצאים החוצה"], [23.8, "הישיבה בחוץ"], [33.3, "חוזרים לכניסה"]];
+  var SCENES = [[0, ""], [3, "ברוכים הבאים"], [5.6, "המאפים החמים"], [9.1, "מדפי הלחם"], [12.1, "הקופה והקינוחים"], [16, "יוצאים החוצה"], [22.5, "הישיבה בחוץ"], [32, "חוזרים לכניסה"]];
   var DIR = "tour/", CROP = 932 / 1664, AR = 1664 / 936, N = SHOTS.length;
 
   var calm = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false }, still = calm.matches;
@@ -216,7 +216,7 @@
   function makeFilm(src) {
     var v = document.createElement("video"), self = { on: false }, want = 0, blob = null; v.className = "tour-video"; v.muted = true; v.playsInline = true; v.preload = "auto"; v.tabIndex = -1; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.disableRemotePlayback = true;
     function drop() { if (self.dead) return; self.dead = true; self.on = false; clearTimeout(timer); v.classList.remove("on"); v.removeAttribute("src"); v.load(); v.remove(); if (blob) URL.revokeObjectURL(blob); stage.classList.remove("film"); wake(); }
-    var timer = setTimeout(function () { if (!self.on) drop(); }, 20000);
+    var timer = setTimeout(function () { if (!self.on) drop(); }, 60000);
     function step() { if (self.dead || !v.duration || v.seeking) return; var t = Math.min(want, Math.max(0, v.duration - .05)); if (Math.abs(v.currentTime - t) > .02) { var d = t - v.currentTime; v.currentTime = Math.abs(d) < .04 ? t : v.currentTime + d * .45; } }
     self.seek = function (p) { want = p; step(); };
     v.addEventListener("seeked", function () { if (!self.on && !self.dead && v.readyState >= 2) show(); step(); });
