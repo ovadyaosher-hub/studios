@@ -42,8 +42,8 @@
 /* באזור המוצרים (#menu) המצלמה כמעט עומדת: רק הליכה איטית לאורך המאפים. הפניות הגדולות לפניו ואחריו */
   var FILM = [["#top", 0], ["#menu", 7.2], ["#menu", 11, 1], [".foot", 24.4]];
   /* כמה גלילה כל חלק נשאר במקומו (בגובה מסך), ובאיזה גובה במסך: 0 = למעלה, 1 = למטה */
-  /* שום דבר לא נעצר על המסך: כל גלילה מזיזה את התוכן ואת המצלמה יחד. ROAD = מוצרים שפזורים בדרך מהדלת אל התפריט: [תמונה, קטגוריה, מיקום] */
-  var ROAD = [["borek", "מאפים"], ["donuts", "קינוחים"], ["latte", "שתייה"], ["sandwich", "לחמים"]], pins = {}, drifts = [];
+  /* בפתיחה הלוגו והכיתוב נשארים במקומם והפס השחור מחליק מעליהם עד שהוא יוצא. משם העמוד והמצלמה ממשיכים יחד */
+  var drifts = [];
   /* כמה המצלמה זזה עד כל פריים שמיני, באחוזים מרוחב התמונה. כך אותה גלילה מזיזה אותה אותו מרחק, גם בפנייה וגם בהליכה */
   var PATH = [0.0,2.8,7.1,13.0,19.6,26.4,33.2,40.7,48.1,53.9,57.7,60.5,63.7,67.0,69.8,72.6,75.5,78.8,82.2,85.6,89.9,98.8,111.1,122.6,130.4,134.7,138.6,142.1,145.1,146.7,148.6,150.6,153.0,155.6,158.4,161.3,164.5,167.9,171.3,174.3,176.6,180.0,182.7,188.2,196.3,204.8,213.2,218.6,223.9,228.1,232.8,237.4,241.9,247.9,257.1,269.7,284.6,300.4,315.2,327.5,336.9,343.6,348.2,351.4,359.8,369.1,378.9,388.4,397.3,405.5,412.6,418.1,421.9,424.7,428.7,434.0,440.5,448.0,455.9,464.1,472.3,479.8,486.7,492.5,497.1,500.4,502.8,504.5,505.7,507.4,510.2,515.7,525.6,540.6,560.2,582.2,603.5,620.9,632.6,639.3,642.6,644.0,644.7], STEP = 8 / 30;
   function moved(t) { var x = clamp(t / STEP, 0, PATH.length - 1), i = Math.min(PATH.length - 2, Math.floor(x)); return lerp(PATH[i], PATH[i + 1], x - i); }
@@ -183,10 +183,10 @@
   function spread() {
     var tabs = document.getElementById("tabs"), strip = document.querySelector(".marquee"), sec = document.querySelector("#visit"); if (!tabs || !tabs.children.length) return;
     function group(cls) { var w = el("div", cls); w.setAttribute("role", "group"); w.setAttribute("aria-label", "קטגוריות התפריט"); return w; }
-    var road = group("tour-road"); ROAD.forEach(function (d) { var b = cat(d[1], "tour/cut-" + d[0] + ".webp", "tour-item"); if (b) road.appendChild(b); }); if (strip) strip.parentNode.insertBefore(road, strip.nextSibling);
+    var top = document.getElementById("top"), open = el("div", "tour-open"); top.parentNode.insertBefore(open, top); open.appendChild(top); if (strip) open.appendChild(strip);
     if (sec) { var w = group("wrap tour-shelf"); [].forEach.call(tabs.children, function (t) { var b = cat(t.querySelector(".cat-name").textContent.trim(), "", "tour-cat"); if (b) w.appendChild(b); }); sec.appendChild(w); }
     /* כל פריט זז קצת אחרת עם הגלילה: [בורר, למעלה ולמטה, לצדדים, סיבוב] */
-    [[".tour-item", .16, .1, 9], [".vcard", .1, .05, 1.6], [".tour-cat", .09, .04, 1.6], ["#about .big, #watch .big, #visit .big", .05, .06, 0], ["#about .lead-l, .visit-links", .03, -.05, 0]].forEach(function (d) {
+    [[".vcard", .1, .05, 1.6], [".tour-cat", .09, .04, 1.6], ["#about .big, #watch .big, #visit .big", .05, .06, 0], ["#about .lead-l, .visit-links", .03, -.05, 0]].forEach(function (d) {
       [].forEach.call(document.querySelectorAll(d[0]), function (n, i) { var side = i % 2 ? -1 : 1, box = el("div", "tour-drift"); if (/tour-|vcard/.test(n.className)) box = n; else { n.parentNode.insertBefore(box, n); box.appendChild(n); } drifts.push({ n: box, y: d[1] * (i % 2 ? 1 : .45), x: d[2] * side, r: d[3] * side, c: 0, on: 1 }); });
     });
   }
@@ -250,7 +250,7 @@
 
   function shade(y) {
     drift(y);
-    tag.classList.toggle("off", (y + H > strip[0] && y < strip[1]) || y < H * .7);   // שם הסצנה לא מכסה את הקישורים בפס התחתון
+    tag.classList.toggle("off", (y + H > strip[0] && y < strip[1]) || y < H * 1.7);   // שם הסצנה לא מכסה את הקישורים בפס התחתון
     /* כהות לפי כמה מהמסך מכוסה בתוכן */
     var c = 0; covers.forEach(function (r) { c += Math.max(0, Math.min(r[1], y + H) - Math.max(r[0], y)) * (r[2] || 1); });
     c = +lerp(SET.veil[0], SET.veil[1], ease(clamp(c / H * 1.5))).toFixed(3); veil.style.opacity = c; if (film && film.veil) film.veil(c);
@@ -304,17 +304,21 @@
       }
       fetch(urls[k], { priority: k ? "low" : "high" }).then(function (r) {
         if (!r.ok) throw 0; if (!r.body) return r.arrayBuffer().then(function (b) { feed(new Uint8Array(b)); });
-        var rd = r.body.getReader(); return (function next() { return rd.read().then(function (x) { if (t.stop) { rd.cancel(); return; } if (x.done) return; feed(x.value); return k && k === urls.length - 1 ? quiet().then(next) : next(); }); })();
-      }).then(function () { var c = navigator.connection; if (!self.dead && urls[k + 1] && !(c && c.saveData)) (k + 1 < urls.length - 1 ? loadFlow() : quiet()).then(function () { load(k + 1); }); }).catch(function () { if (!k && !self.on) fail(); });
+        var rd = r.body.getReader(); return (function next() { return rd.read().then(function (x) { if (t.stop) { rd.cancel(); return; } if (x.done) return; feed(x.value); return !phone && k && k === urls.length - 1 ? quiet().then(next) : next(); }); })();
+      }).then(function () { var c = navigator.connection; if (phone && !k && urls[2]) { if (!self.dead) loadFlow().then(function () { load(2); }); return; } if (phone) return; if (!self.dead && urls[k + 1] && !tiers[k + 1] && !(c && c.saveData)) (phone || k + 1 < urls.length - 1 ? loadFlow() : quiet()).then(function () { load(k + 1); }); }).catch(function () { if (!k && !self.on) fail(); });
     }
     /* הגרסה החדה יורדת רק כשלא גוללים, כדי שלא תתחרה בתנועה */
     function quiet() { return resting() ? Promise.resolve() : new Promise(function (y) { setTimeout(y, 200); }).then(quiet); }
     function top() { return tiers.length ? tiers[0].n - 1 : -1; }
-    function best(g) { for (var k = tiers.length - 1; k >= 0; k--) { var t = tiers[k]; if (t.h && t.n >= Math.min((g + 1) * G, t.h.sizes.length)) return k; } return -1; }
+    /* איכות קבועה: אותה גרסה בתנועה ובעצירה. cap = הגרסה הכי חדה שהמכשיר מציג חלק. אם היא כבדה מדי יורדים פעם אחת ונשארים שם */
+    var cap = urls.length - 1, jam = 0, seen = 0;
+    function best(g) { for (var k = Math.min(cap, tiers.length - 1); k >= 0; k--) { var t = tiers[k]; if (t && t.h && (k < 2 || t.c > 2 || resting()) && t.n >= Math.min((g + 1) * G, t.h.sizes.length)) return k; } return -1; }   // הגרסה החדה נבדקת קודם בעצירה
+    function load60(ms) { if (cap < 2 || drawnTier !== cap || ms > 250) return; jam += (ms - jam) * .06; if (++seen > 45 && jam > (phone ? 42 : 27)) lower(); }
+    function lower() { cap = 1; if (!tiers[1]) load(1); kick(); }
     /* בתנועה מוצגים פריימים קלים על קנבס קטן (60 תמונות בשנייה גם במחשב חלש), וברגע שעוצרים החדים מחליפים אותם */
     function resting() { return performance.now() - movedAt > 140; }
     function moving() { movedAt = performance.now(); if (!settle) settle = setTimeout(function again() { if (self.dead) return; if (resting()) { settle = 0; kick(); } else settle = setTimeout(again, 150); }, 150); }
-    function pick(g) { if (rate > 100 && tiers[0].h && tiers[0].n >= Math.min((g + 1) * G, tiers[0].h.sizes.length)) return 0; for (var k = Math.min(tiers.length, Math.max(1, urls.length - 1)) - 1; k >= 0; k--) if (tiers[k].h && tiers[k].n >= Math.min((g + 1) * G, tiers[k].h.sizes.length)) return k; return best(g); }
+    function pick(g) { return best(g); }
     /* lanes = כמה מפענחים במקביל. אחד היה המהיר ביותר בבדיקות */
     function decoder(t, n) {
       if (!t.dec) { t.dec = []; t.out = []; } if (t.dec[n] && t.dec[n].state === "configured") return t.dec[n];
@@ -330,15 +334,15 @@
       Promise.resolve().then(function () {
         var d = decoder(t, n); t.out[n] = sink; for (var i = a; i < b; i++) d.decode(new EncodedVideoChunk({ type: i === a ? "key" : "delta", timestamp: Math.round(i * 1e6 / fps), data: t.buf.subarray(t.off[i], t.off[i + 1]) }));
         return d.flush();
-      }).then(function () { return Promise.all(P); }).then(function (f) { if (f.length < b - a) throw 0; bad = 0; t.ms = (t.ms || 0) * .6 + (performance.now() - t0) * .4; if (self.dead) return; if (cache[g]) free(g); cache[g] = { f: f, k: k }; })
+      }).then(function () { return Promise.all(P); }).then(function (f) { if (f.length < b - a) throw 0; bad = 0; t.c = (t.c || 0) + 1; var took = performance.now() - t0; t.ms = t.ms ? t.ms * .6 + took * .4 : took; if (k > 1 && k === cap && t.c > 2 && t.ms > 140) lower(); if (self.dead) return; if (cache[g]) free(g); cache[g] = { f: f, k: k }; })
         .catch(function () { try { t.dec[n].close(); } catch (e) {} if (t.dec) t.dec[n] = null; if (++bad > 3) fail(); }).then(function () { lanes[n] = 0; delete busy[g]; kick(); });
     }
     /* קודם הקטע שרואים, אחר כך הבאים בכיוון הגלילה. כשעומדים, הגרסה החדה מחליפה את הקלה */
     function pump() {
-      if (lanes.indexOf(0) < 0 || self.dead || !begun) return; var g = Math.floor(ix(cur) / G), M = Math.ceil(tiers[0].h.sizes.length / G), L = [g, g + dir, g + 2 * dir, g + 3 * dir, g + 4 * dir, g + 5 * dir, g - dir].map(function (v) { return v >= M ? v - M : v; }), i, k, rest = resting();
+      if (lanes.indexOf(0) < 0 || self.dead || !begun) return; var g = Math.floor(ix(cur) / G), M = Math.ceil(tiers[0].h.sizes.length / G), L = (phone ? [g, g + dir, g + 2 * dir, g + 3 * dir, g - dir] : [g, g + dir, g + 2 * dir, g + 3 * dir, g + 4 * dir, g + 5 * dir, g - dir]).map(function (v) { return v >= M ? v - M : v; }), i, k, rest = resting();
       for (var c in cache) if (L.indexOf(+c) < 0) free(c);
       for (i = 0; i < L.length; i++) if (L[i] >= 0 && !cache[L[i]] && !busy[L[i]] && (k = pick(L[i])) >= 0) { decode(L[i], k); return pump(); }
-      if (rest && lanes.indexOf(1) < 0 && cache[g] && (k = best(g)) > cache[g].k) decode(g, k);
+      if (lanes.indexOf(1) < 0) for (i = 0; i < L.length; i++) if (L[i] >= 0 && cache[L[i]] && (k = best(L[i])) !== cache[L[i]].k && k >= 0) { decode(L[i], k); break; }
     }
     function ix(x) { var i = Math.round(x); return i < 0 && tiers[0].h ? Math.max(0, i + tiers[0].h.sizes.length - 1) : i; }
     function at(i) { var c = cache[Math.floor(i / G)]; return c && c.f[i % G]; }
@@ -348,10 +352,10 @@
       function sh(t, x) { var o = gl.createShader(t); gl.shaderSource(o, x); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw 0; return o; }
       var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 q;void main(){q=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
       /* האור החם וההכהיה הם חלק מהציור, ולא שכבות נפרדות מעל המסך: השכבות האלה האטו מחשבים חלשים */
-      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision highp float;varying vec2 q;uniform sampler2D A,B,F;uniform float t,k,v;uniform vec4 g;void main(){vec2 f=vec2(0.);if(k>0.){vec4 c=texture2D(F,q);f=(vec2(c.r,c.a)*255.-128.)/127.*k;}vec3 c=t<=0.?texture2D(A,q).rgb:mix(texture2D(A,q-f*t).rgb,texture2D(B,q+f*(1.-t)).rgb,t);float d=length((q-g.xy)*g.zw);if(d<1.){float a=d<.45?mix(.3,.1,d/.45):.1*(1.-(d-.45)/.55);c=mix(c,vec3(1.,.77,.47),a);}gl_FragColor=vec4(mix(c,vec3(.086,.051,.024),v),1.);}"));
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision highp float;varying vec2 q;uniform sampler2D A,B,F;uniform float t,k,v,s;uniform vec2 e;uniform vec4 g;void main(){vec2 f=vec2(0.);if(k>0.){vec4 c=texture2D(F,q);f=(vec2(c.r,c.a)*255.-128.)/127.*k;}vec3 c=t<=0.?texture2D(A,q).rgb:mix(texture2D(A,q-f*t).rgb,texture2D(B,q+f*(1.-t)).rgb,t);if(s>0.){vec2 a=q-f*t;vec3 n=texture2D(A,a+vec2(e.x,0.)).rgb+texture2D(A,a-vec2(e.x,0.)).rgb+texture2D(A,a+vec2(0.,e.y)).rgb+texture2D(A,a-vec2(0.,e.y)).rgb;c=clamp(c+(texture2D(A,a).rgb*4.-n)*s,0.,1.);}float d=length((q-g.xy)*g.zw);if(d<1.){float a=d<.45?mix(.3,.1,d/.45):.1*(1.-(d-.45)/.55);c=mix(c,vec3(1.,.77,.47),a);}gl_FragColor=vec4(mix(c,vec3(.086,.051,.024),v),1.);}"));
       gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw 0; gl.useProgram(pr);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "p"); gl.linkProgram(pr); gl.useProgram(pr); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      var u = {}; ["A", "B", "F", "t", "k", "v", "g"].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); }); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.F, 2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      var u = {}; ["A", "B", "F", "t", "k", "v", "g", "s", "e"].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); }); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.F, 2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       function tex() { var x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (v) { gl.texParameteri(gl.TEXTURE_2D, v[0], v[1]); }); return x; }
       var pool = [{ x: tex() }, { x: tex() }, { x: tex() }, { x: tex() }], ft = tex(), fi = -1, n = 0;
       function use(b, unit) {
@@ -363,8 +367,8 @@
       }
       cv.addEventListener("webglcontextlost", function () { if (!self.dead) fail(); });
       var api = function (a, b, i, t) {
-        var bw = resting() ? a.width : Math.min(a.width, (tiers[urls.length - 2] || tiers[0]).h ? (tiers[urls.length - 2] || tiers[0]).h.w : a.width), bh = Math.round(bw * a.height / a.width); if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
-        var z = Math.max(W / bw, H / bh), dw = bw * z, dh = bh * z, vm = Math.max(W, H); gl.uniform4f(u.g, (.1 * vm - W / 2) / dw + .5, (-.1 * vm - H / 2) / dh + .5, dw / (.6 * vm), dh / (.6 * vm)); gl.uniform1f(u.v, light); gl.viewport(0, 0, cv.width, cv.height);
+        var bw = a.width, bh = Math.round(bw * a.height / a.width); if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+        var z = Math.max(W / bw, H / bh), dw = bw * z, dh = bh * z, vm = Math.max(W, H); gl.uniform4f(u.g, (.1 * vm - W / 2) / dw + .5, (-.1 * vm - H / 2) / dh + .5, dw / (.6 * vm), dh / (.6 * vm)); gl.uniform1f(u.v, light); gl.uniform1f(u.s, .22); gl.uniform2f(u.e, 1 / bw, 1 / bh); gl.viewport(0, 0, cv.width, cv.height);
         use(a, 0); if (b) use(b, 1); var k = 0;
         if (b && flow) { k = flow.s[i]; if (fi !== i) { fi = i; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ft); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE_ALPHA, flow.w, flow.h, 0, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE, flow.at(i)); } }
         gl.uniform1f(u.t, b ? t : 0); gl.uniform1f(u.k, k); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -396,7 +400,7 @@
     /* המצלמה: מאיצה בעדינות עד מהירות נעימה ומאטה לקראת היעד, ולכן קליקים של הגלגלת מתחברים לתנועה אחת. בגלילה ארוכה היא מהירה יותר */
     var PERIOD = moved(1e9), place = 0, speed = 0, rate = 0, seenAt = 0, wait = 0, holds = 0;
     function tick(now) {
-      id = 0; if (self.dead) return; var dt = prev ? Math.min(.08, (now - prev) / 1000) : .016, end = Math.min(goal, top()); prev = now;
+      id = 0; if (self.dead) return; if (prev) load60(now - prev); var dt = prev ? Math.min(.08, (now - prev) / 1000) : .016, end = Math.min(goal, top()); prev = now;
       if (end < 0) { prev = 0; return; } var to = moved(end / fps); if (!begun) { begun = true; cur = end; place = to; }
       /* צמוד לגלילה: מרכך רק את הרעד של האצבע, בלי הגבלת מהירות, כדי שהרקע לא יפגר אחרי העמוד */
       var d = to - place, far = Math.abs(d), was = [place, cur], rest = far < .04; place = rest ? to : place + d * (1 - Math.exp(-dt * SET.follow)); speed = 0; if (far >= .2) dir = d >= 0 ? 1 : -1;
@@ -412,13 +416,13 @@
       goal = Math.max(0, t * fps); if (self.dead || top() < 0 || !begun) { kick(); return; } var x = Math.min(goal, top()), d = moved(x / fps) - place; if (Math.abs(d) > .01) dir = d > 0 ? 1 : -1;
       if (Math.abs(d) > 40) { kick(); return; }   // המצלמה עוד בדרך למקום הזה (למשל אחרי קפיצה בעמוד): ממשיכים לעקוב ברכות
       var want = Math.round(x), from = Math.round(cur), step = from < want ? 1 : -1; if (!at(want)) { while (want !== from && !at(want)) want -= step; x = want; d = moved(x / fps) - place; if (!settle) moving(); if (!id) id = requestAnimationFrame(tick); }   // הפריים עוד לא מוכן: מציגים את הקרוב ביותר בדרך אליו
-      var n0 = performance.now(), dt = clamp((n0 - seenAt) / 1000, .008, .1); seenAt = n0; rate += (Math.abs(x - cur) / dt - rate) * .4; speed = d / dt; place += d; cur = x; prev = 0; paint(); pump(); if (self.on) name(ix(cur) / fps);
+      var n0 = performance.now(); load60(n0 - seenAt); var dt = clamp((n0 - seenAt) / 1000, .008, .1); seenAt = n0; rate += (Math.abs(x - cur) / dt - rate) * .4; speed = d / dt; place += d; cur = x; prev = 0; paint(); pump(); if (self.on) name(ix(cur) / fps);
     };
     self.veil = function (v) { light = v; };
     self.late = function () { return begun && (Math.abs(moved(Math.min(goal, top()) / fps) - place) > 2 || (cur < tiers[0].n - 1 && !both(cur))); };
     self.stop = function () { onfail = function () {}; fail(); };
     self.named = true;
-    self.info = function () { return { cur: cur, goal: goal, drawn: drawn, tier: drawnTier, holds: holds, flow: !!flow, loaded: tiers.map(function (t) { return t.n; }), ms: tiers.map(function (t) { return Math.round(t.ms || 0); }) }; };
+    self.info = function () { return { cur: cur, goal: goal, drawn: drawn, tier: drawnTier, cap: cap, holds: holds, flow: !!flow, loaded: tiers.map(function (t) { return t.n; }), ms: tiers.map(function (t) { return Math.round(t.ms || 0); }) }; };
     window.__reel = self; load(0); return self;
   }
 
