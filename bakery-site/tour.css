@@ -136,7 +136,7 @@ body.tour .hero-content { text-shadow: 0 1px 10px rgba(20,12,6,.55); }
 body.tour .vrow { display: grid; grid-template-columns: 1fr 1fr; gap: 14vh 1rem; width: min(980px, 100% - 2.4rem); margin: 0 auto; padding: 0; overflow: visible; scroll-snap-type: none; justify-content: stretch; }
 body.tour .vcard { width: min(300px, 100%); max-height: none; justify-self: center; } body.tour .vcard:nth-child(even) { margin-top: 24vh; margin-bottom: -24vh; }
 body.tour .vcard:last-child { margin-bottom: 0; }
-body.tour #about { padding-top: 16vh; } body.tour #watch { padding-top: 22vh; } body.tour #visit { padding-top: 26vh; padding-bottom: 14vh; }
+body.tour #about { padding-top: 16vh; } body.tour #watch { padding-top: 16vh; } body.tour #visit { padding-top: 15vh; padding-bottom: 14vh; }
 .tour-shelf { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8vh; } .tour-cat { aspect-ratio: 1 / 1.1; } .tour-cat:nth-child(even) { top: 7vh; } .tour-cat:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 8px); }
 @media (min-width: 900px) { .tour-shelf { grid-template-columns: repeat(5, 1fr); } .tour-cat:last-child:nth-child(odd) { grid-column: auto; width: auto; justify-self: stretch; } }
 @media (max-width: 699px) { body.tour .vrow { grid-template-columns: 1fr; gap: 5vh; width: calc(100% - 2.4rem); } body.tour .vcard, body.tour .vcard:nth-child(even), body.tour .vcard:last-child { width: 66vw; justify-self: start; margin: 0; } body.tour .vcard:nth-child(even) { justify-self: end; } }
