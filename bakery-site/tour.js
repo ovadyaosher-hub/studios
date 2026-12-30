@@ -318,7 +318,8 @@
     /* בתנועה מוצגים פריימים קלים על קנבס קטן (60 תמונות בשנייה גם במחשב חלש), וברגע שעוצרים החדים מחליפים אותם */
     function resting() { return performance.now() - movedAt > 140; }
     function moving() { movedAt = performance.now(); if (!settle) settle = setTimeout(function again() { if (self.dead) return; if (resting()) { settle = 0; kick(); } else settle = setTimeout(again, 150); }, 150); }
-    function pick(g) { return best(g); }
+    /* מחשב חלש בגלילה מהירה: הגרסה הקלה, כדי שהדלת לא תיתקע. בטלפון האיכות תמיד קבועה */
+    function pick(g) { var k = best(g); return !phone && k > 0 && rate > 60 && (tiers[k].ms || 0) > 55 && tiers[0].n >= Math.min((g + 1) * G, tiers[0].h.sizes.length) ? 0 : k; }
     /* lanes = כמה מפענחים במקביל. אחד היה המהיר ביותר בבדיקות */
     function decoder(t, n) {
       if (!t.dec) { t.dec = []; t.out = []; } if (t.dec[n] && t.dec[n].state === "configured") return t.dec[n];
@@ -342,7 +343,7 @@
       if (lanes.indexOf(0) < 0 || self.dead || !begun) return; var g = Math.floor(ix(cur) / G), M = Math.ceil(tiers[0].h.sizes.length / G), L = (phone ? [g, g + dir, g + 2 * dir, g + 3 * dir, g - dir] : [g, g + dir, g + 2 * dir, g + 3 * dir, g + 4 * dir, g + 5 * dir, g - dir]).map(function (v) { return v >= M ? v - M : v; }), i, k, rest = resting();
       for (var c in cache) if (L.indexOf(+c) < 0) free(c);
       for (i = 0; i < L.length; i++) if (L[i] >= 0 && !cache[L[i]] && !busy[L[i]] && (k = pick(L[i])) >= 0) { decode(L[i], k); return pump(); }
-      if (lanes.indexOf(1) < 0) for (i = 0; i < L.length; i++) if (L[i] >= 0 && cache[L[i]] && (k = best(L[i])) !== cache[L[i]].k && k >= 0) { decode(L[i], k); break; }
+      if (lanes.indexOf(1) < 0 && (phone || rest)) for (i = 0; i < L.length; i++) if (L[i] >= 0 && cache[L[i]] && (k = best(L[i])) > cache[L[i]].k) { decode(L[i], k); break; }
     }
     function ix(x) { var i = Math.round(x); return i < 0 && tiers[0].h ? Math.max(0, i + tiers[0].h.sizes.length - 1) : i; }
     function at(i) { var c = cache[Math.floor(i / G)]; return c && c.f[i % G]; }
