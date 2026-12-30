@@ -81,12 +81,6 @@ body.tour main :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 /* עד שהסרטון מצויר: הפריים הראשון שלו, באותו מיקום בדיוק */
 .tour-stage.wait { background-size: cover; background-position: center; }
 canvas.tour-video { transition: none; }
-/* המשך הגלילה אחרי התחתית: רווח לסיור, ואז שוב המסך הראשון */
-.tour-loop { position: relative; padding-top: 160vh; padding-bottom: 70vh; }
-body.tour .tour-loop { --ink: #fff; --ink2: rgba(255,255,255,.82); --accent: #ffab73; color: #fff; }
-.tour-loop .hero * { animation: none !important; }
-body.tour .tour-loop .pill-light { background: #fff; color: #0f0f10; }
-.tour-loop::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 160vh; background: linear-gradient(180deg, transparent, rgba(20,12,6,.12)); } /* בלי קו במקום שבו מתחיל המסך הראשון */
 html.a11y-still .tour-dust, html.a11y-still .tour-glow { display: none; }
 /* פס תחתון דק: שורה אחת, והתפריט הצף יושב מתחתיו על הסיור ולא מכסה אותו */
 body.tour .foot { padding: 0; margin-bottom: calc(86px + max(14px, env(safe-area-inset-bottom))); }

@@ -42,8 +42,6 @@
   var PATH = [0.0,0.7,1.7,3.1,4.7,6.2,7.8,9.5,11.2,13.0,14.8,16.2,17.6,18.8,19.7,20.5,23.5,26.8,30.2,33.7,38.0,46.9,59.1,70.6,78.4,82.7,86.5,90.1,93.0,94.7,96.6,98.7,101.1,103.6,106.5,109.4,112.5,115.9,119.3,122.2,124.5,127.9,132.5,138.7,147.0,157.3,168.8,181.0,193.3,204.6,214.5,222.6,229.0,233.8,236.9,238.3,240.9,245.4,252.4,262.6,275.7,291.2,308.1,325.0,340.6,353.3,362.5,368.0,370.7,371.9,373.5,375.9,378.7,382.8,388.3,396.1,406.9,419.7,433.6,446.8,457.8,465.4,469.7,471.9,473.0,474.2,475.5,477.4,480.8,486.1,493.1,501.5,510.8,520.5,530.0,539.0,547.2,554.2,559.8,563.5,566.4,570.4,575.7,582.2,589.7,597.7,605.9,614.0,621.6,628.4,634.2,638.8,642.1,644.5,646.2,647.4,649.2,651.9,657.4,667.3,682.3,701.9,723.9,745.3,762.6,774.3,781.0,784.3,785.7,786.4], STEP = 8 / 30;
   function moved(t) { var x = clamp(t / STEP, 0, PATH.length - 1), i = Math.min(PATH.length - 2, Math.floor(x)); return lerp(PATH[i], PATH[i + 1], x - i); }
   function when(m) { var a = 0, b = PATH.length - 1; while (b - a > 1) { var c = (a + b) >> 1; if (PATH[c] <= m) a = c; else b = c; } return (a + clamp((m - PATH[a]) / Math.max(1e-6, PATH[b] - PATH[a]))) * STEP; }
-  var FILM_FOOT = 26.4;   // כל עוד הפס החום של התחתית על המסך, המצלמה נשארת בחוץ ליד השולחנות. החזרה לדלת מתחילה רק אחרי שהוא עבר
-  var FILM_END = 34.35;   // סוף הסיבוב: אותה דלת כמו בשנייה 0. מגיעים לשם כשממשיכים לגלול אחרי תחתית האתר
   /* שם הסצנה שמופיע לרגע בתחתית: [מאיזו שנייה, שם] */
   var SCENES = [[0, ""], [3, "ברוכים הבאים"], [5.6, "המאפים החמים"], [9.1, "מדפי הלחם"], [12.1, "הקופה והקינוחים"], [16, "יוצאים החוצה"], [22.5, "הישיבה בחוץ"], [32, "חוזרים לכניסה"]];
   var DIR = "tour/", CROP = 932 / 1664, AR = 1664 / 936, N = SHOTS.length;
@@ -167,38 +165,15 @@
   var CUM = [0]; for (var c = 0; c < N - 1; c++) CUM.push(CUM[c] + SHOTS[c].next[2]);
   function toCum(p) { var i = Math.min(N - 2, Math.floor(p)); return lerp(CUM[i], CUM[i + 1], p - i); }
   function toPos(q) { for (var i = 0; i < N - 1; i++) if (q <= CUM[i + 1]) return i + (q - CUM[i]) / (CUM[i + 1] - CUM[i]); return N - 1; }
-  /* ---- לולאה: אחרי שנעצרים בתחתית וממשיכים לגלול, מגיע שוב המסך הראשון, והגלילה עוברת בלי קפיצה לתחילת האתר ----
-     ההמשך נוסף רק כשנחים בתחתית, ולכן התחתית והקישורים שבה נשארים נגישים. הסל והחיפוש לא נטענים מחדש. */
-  var strip = [1e9, 1e9], loop = null, loopY = 0, restT = 0, touching = false, hand = false;   // hand: גוללים בגלגלת או באצבע. במקלדת ובקורא מסך אין לולאה
-  function pageH() { return document.documentElement.scrollHeight - (loop ? loop.offsetHeight : 0); }
-  function rest(ms) { clearTimeout(restT); restT = setTimeout(arm, ms || 250); }
-  function arm() {
-    restT = 0; if (loop || !hand || still || touching || !film || !film.on || document.getElementById("main").inert || Math.abs(window.scrollY - (document.documentElement.scrollHeight - innerHeight)) > 3) return;
-    loop = el("div", "tour-loop"); loop.setAttribute("aria-hidden", "true");
-    [".hero", ".marquee"].forEach(function (q) { loop.appendChild(document.querySelector(q).cloneNode(true)); });
-    [].forEach.call(loop.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); }); loop.querySelector(".hero").removeAttribute("id");
-    [].forEach.call(loop.querySelectorAll("a"), function (n) { n.tabIndex = -1; }); var hc = loop.querySelector(".hero-content"); hc.style.opacity = ""; hc.style.transform = "";
-    loop.addEventListener("click", function (e) { var a = e.target.closest("a[href^='#']"); if (!a) return; e.preventDefault(); var to = document.querySelector(a.getAttribute("href")); home(0); to.scrollIntoView(); });
-    var foot = document.querySelector(".foot"); foot.parentNode.insertBefore(loop, foot.nextSibling); mq(document.querySelector(".mq-track"), loop.querySelector(".mq-track")); measure();
-  }
-  function disarm() { if (!loop) return; loop.remove(); loop = null; measure(); }
-  function mq(from, to) { if (!from || !to || !from.getAnimations) return; var a = from.getAnimations()[0], b = to.getAnimations()[0]; if (a && b) b.currentTime = a.currentTime; }
-  function home(y) { mq(loop.querySelector(".mq-track"), document.querySelector(".mq-track")); if (film && film.wrap) film.wrap(); window.scrollTo({ top: y, behavior: "instant" }); disarm(); wake(); }
-  function onScroll() {
-    var y = window.scrollY;
-    if (loop) { if (y >= loopY) return home(y - loopY); if (y < pageH() - 2 * H) disarm(); }
-    else rest();
-    wake();
-  }
+  var strip = [1e9, 1e9];
   function measure() {
     var r = stage.getBoundingClientRect(), t = r.width / r.height < .95, y = window.scrollY;
     W = r.width; H = r.height; if (t !== tall) { tall = t; seen = {}; if (gl3) gl3.reset(); }
     if (dustC.width !== Math.round(W) || dustC.height !== Math.round(H)) { dustC.width = W; dustC.height = H; }
-    function spots(list) { return list.map(function (s) { if (s[0] === "end") return [pageH() - H, s[1]]; if (typeof s[0] === "number") return [s[0] * H, s[1]]; var b = document.querySelector(s[0]).getBoundingClientRect(); return [s[0] === "#top" ? 0 : (s[2] ? b.bottom - H * .7 : b.top - H * .25) + y, s[1]]; }); }
+    function spots(list) { return list.map(function (s) { if (s[0] === "end") return [document.documentElement.scrollHeight - H, s[1]]; if (typeof s[0] === "number") return [s[0] * H, s[1]]; var b = document.querySelector(s[0]).getBoundingClientRect(); return [s[0] === "#top" ? 0 : (s[2] ? b.bottom - H * .7 : b.top - H * .25) + y, s[1]]; }); }
     marks = spots(STOPS); reel = spots(FILM);
-    var end = pageH() - H; marks.forEach(function (m, i) { if (i) m[0] = Math.max(m[0], marks[i - 1][0] + 1); }); var z = marks[marks.length - 1]; if (z[0] > end) z[0] = Math.max(end, marks[marks.length - 2][0] + 1);
+    var end = document.documentElement.scrollHeight - H; marks.forEach(function (m, i) { if (i) m[0] = Math.max(m[0], marks[i - 1][0] + 1); }); var z = marks[marks.length - 1]; if (z[0] > end) z[0] = Math.max(end, marks[marks.length - 2][0] + 1);
     endY = Math.max(1, end); reel.forEach(function (m, i) { m[0] = Math.min(m[0], endY - (reel.length - 1 - i)); if (i) m[0] = Math.max(m[0], reel[i - 1][0] + 1); });
-    if (loop) { loopY = loop.querySelector(".hero").getBoundingClientRect().top + y; reel.push([endY + H, FILM_FOOT], [Math.max(endY + H + 1, loopY), FILM_END]); }
     var fb = document.querySelector(".foot"); if (fb) { fb = fb.getBoundingClientRect(); strip = [fb.top + y, fb.bottom + y]; }
     /* הפייד: מתחיל קצת מעל "חיפוש מוצר" ונגמר קצת אחרי "מהמטבח אל הצלחת" */
     var m0 = main.getBoundingClientRect().top, f0 = document.querySelector(".tools-row").getBoundingClientRect().top - m0 - 70, f1 = document.getElementById("watch-h").getBoundingClientRect().bottom - m0 + 150;
@@ -299,7 +274,6 @@
       for (i = 0; i < L.length; i++) if (L[i] >= 0 && !cache[L[i]] && (k = pick(L[i])) >= 0) return decode(L[i], k);
       if (rest) for (i = 0; i < L.length; i++) if (cache[L[i]] && (k = best(L[i])) > cache[L[i]].k) return decode(L[i], k);
     }
-    /* אחרי מעבר הלולאה המקום שלילי לרגע: זה סוף הסרטון, וממשיכים ממנו קדימה אל ההתחלה */
     function ix(x) { var i = Math.round(x); return i < 0 && tiers[0].h ? Math.max(0, i + tiers[0].h.sizes.length - 1) : i; }
     function at(i) { var c = cache[Math.floor(i / G)]; return c && c.f[i % G]; }
     /* מצייר נקודה בין שני פריימים: מזיז כל אחד מהם לאורך התנועה שבין שניהם, ולכן גם תזוזה של חצי פיקסל נראית */
@@ -359,7 +333,6 @@
     function kick() { if (!id && !self.dead) id = requestAnimationFrame(tick); }
     self.seek = function (t) { goal = Math.max(0, t * fps); kick(); };
     self.stop = function () { onfail = function () {}; fail(); };
-    self.wrap = function () { if (begun && tiers[0].h && cur > 60) { cur -= tiers[0].h.sizes.length - 1; place -= PERIOD; dir = 1; goal = 0; } };
     self.named = true;
     self.info = function () { return { cur: cur, goal: goal, drawn: drawn, tier: drawnTier, holds: holds, flow: !!flow, loaded: tiers.map(function (t) { return t.n; }) }; };
     window.__reel = self; load(0); return self;
@@ -395,7 +368,6 @@
     function sharp() { var n = 0, w = setInterval(function () { var v = cur && cur.v, b = v && v.buffered; if (++n > 20 || (b && b.length && b.end(b.length - 1) >= v.duration - .5 && b.start(0) < .5 && b.length === 1)) { clearInterval(w); clip(src, false); } }, 500); }
     self.seek = function (t) { want = t; clips.forEach(function (c) { if (c === cur || !c.shown) c.step(); }); };
     self.stop = function () { onfail = function () {}; self.dead = true; self.on = false; cur = null; clips.slice().forEach(function (c) { c.end(); }); };
-    self.wrap = function () { want = 0; clips.forEach(function (c) { if (c.v.readyState) c.v.currentTime = .001; }); };
     clip(lite || src, true);
     return self;
   }
@@ -432,8 +404,7 @@
   }
   function motion(off) {
     if (off === still) return; still = off; clearTimeout(tagT); tag.classList.remove("on");
-    if (!off) { if (loop) disarm(); if (CFG.JOURNEY_VIDEO) startFilm(); else photos(); wake(); return; }
-    if (loop) { var y = window.scrollY, max = pageH() - innerHeight; disarm(); if (y > max) window.scrollTo({ top: max, behavior: "instant" }); }
+    if (!off) { if (CFG.JOURNEY_VIDEO) startFilm(); else photos(); wake(); return; }
     if (film) { film.stop(); film = null; } if (gl3 && !gl3.dead) gl3.off(); gl3 = null; view = css; pos = -1; photos();
   }
   function start() {
@@ -441,11 +412,7 @@
     function again() { measure(); wake(); }
     /* התפריט משנה גובה כשמחליפים קטגוריה או מחפשים */
     if ("ResizeObserver" in window) new ResizeObserver(again).observe(document.body);
-    window.addEventListener("resize", again); window.addEventListener("load", again); window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("touchstart", function () { touching = hand = true; }, { passive: true });
-    ["touchend", "touchcancel"].forEach(function (n) { window.addEventListener(n, function (e) { touching = e.touches.length > 0; rest(90); }, { passive: true }); });
-    window.addEventListener("wheel", function (e) { if (e.deltaY <= 0) return; hand = true; if (!loop && !restT) rest(); }, { passive: true });
-    window.addEventListener("keydown", function () { hand = false; if (loop && window.scrollY <= pageH() - innerHeight + 2) disarm(); });
+    window.addEventListener("resize", again); window.addEventListener("load", again); window.addEventListener("scroll", wake, { passive: true });
     /* כפתור הנגישות: עצירת התנועה ברקע והחזרתה, בלי לטעון מחדש את העמוד */
     window.addEventListener("a11y:motion", function () { motion(calm.matches || root.classList.contains("a11y-still")); });
     if (calm.addEventListener) calm.addEventListener("change", function () { location.reload(); });
