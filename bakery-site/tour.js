@@ -118,9 +118,7 @@
       "vec3 col(sampler2D T,vec2 u,vec2 x){return texture2D(T,vec2((u.x-x.x)/x.y,u.y)).rgb;}" +
       "void main(){vec3 h=hit(DA,wa,ca);vec3 o=col(A,h.xy,xa);if(mixv>0.){vec3 g=hit(DB,wb,cb);float m=smoothstep(0.,1.,clamp(mixv*1.5-(1.-g.z)*.5,0.,1.));o=mix(o,col(B,g.xy,xb),m);}gl_FragColor=vec4(o,1.);}";
     function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; }
-    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); /* האור החם וההכהיה הם חלק מהציור, ולא שכבות נפרדות מעל המסך: השכבות האלה האטו מחשבים חלשים */
-      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision highp float;varying vec2 q;uniform sampler2D A,B,F;uniform float t,k,v;uniform vec4 g;void main(){vec2 f=vec2(0.);if(k>0.){vec4 c=texture2D(F,q);f=(vec2(c.r,c.a)*255.-128.)/127.*k;}vec3 c=t<=0.?texture2D(A,q).rgb:mix(texture2D(A,q-f*t).rgb,texture2D(B,q+f*(1.-t)).rgb,t);float d=length((q-g.xy)*g.zw);if(d<1.){float a=d<.45?mix(.3,.1,d/.45):.1*(1.-(d-.45)/.55);c=mix(c,vec3(1.,.77,.47),a);}gl_FragColor=vec4(mix(c,vec3(.086,.051,.024),v),1.);}"));
-      gl.linkProgram(pr); gl.useProgram(pr);
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(pr, 0, "p"); gl.linkProgram(pr); gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     var U = {}; ["A", "B", "DA", "DB", "wa", "wb", "ca", "cb", "xa", "xb", "mixv"].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
     ["A", "B", "DA", "DB"].forEach(function (n, i) { gl.uniform1i(U[n], i); });
@@ -330,7 +328,8 @@
       var gl = cv.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" }); if (!gl) return null;
       function sh(t, x) { var o = gl.createShader(t); gl.shaderSource(o, x); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw 0; return o; }
       var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 q;void main(){q=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
-      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision highp float;varying vec2 q;uniform sampler2D A,B,F;uniform float t,k;void main(){vec2 f=vec2(0.);if(k>0.){vec4 c=texture2D(F,q);f=(vec2(c.r,c.a)*255.-128.)/127.*k;}gl_FragColor=t<=0.?texture2D(A,q):vec4(mix(texture2D(A,q-f*t).rgb,texture2D(B,q+f*(1.-t)).rgb,t),1.);}"));
+      /* האור החם וההכהיה הם חלק מהציור, ולא שכבות נפרדות מעל המסך: השכבות האלה האטו מחשבים חלשים */
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision highp float;varying vec2 q;uniform sampler2D A,B,F;uniform float t,k,v;uniform vec4 g;void main(){vec2 f=vec2(0.);if(k>0.){vec4 c=texture2D(F,q);f=(vec2(c.r,c.a)*255.-128.)/127.*k;}vec3 c=t<=0.?texture2D(A,q).rgb:mix(texture2D(A,q-f*t).rgb,texture2D(B,q+f*(1.-t)).rgb,t);float d=length((q-g.xy)*g.zw);if(d<1.){float a=d<.45?mix(.3,.1,d/.45):.1*(1.-(d-.45)/.55);c=mix(c,vec3(1.,.77,.47),a);}gl_FragColor=vec4(mix(c,vec3(.086,.051,.024),v),1.);}"));
       gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw 0; gl.useProgram(pr);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "p"); gl.linkProgram(pr); gl.useProgram(pr); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       var u = {}; ["A", "B", "F", "t", "k", "v", "g"].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); }); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.F, 2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
