@@ -18,7 +18,10 @@
     for (var i = 1; i < 4; i++) root.classList.toggle("a11y-size-" + i, size === i);
   }
   function save() { st.size = size; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* פועל עד סגירת הדף */ } apply(); window.dispatchEvent(new Event("resize")); }
-  function motion() { window.dispatchEvent(new CustomEvent("a11y:motion", { detail: { still: !!st.still } })); }
+  function motion() {
+    /* האתר נטען במצב עצור, ולכן כדי להחזיר את התנועה טוענים אותו מחדש. ההזמנה והבחירות נשמרות */
+    if (native && !st.still) { try { sessionStorage.setItem("bakery-a11y-focus", "1"); } catch (e) { /* לא חובה */ } location.reload(); return; }
+    window.dispatchEvent(new CustomEvent("a11y:motion", { detail: { still: !!st.still } })); }
   window.A11Y = { still: function () { return !!st.still || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } };
   apply();
 
@@ -59,6 +62,7 @@
     function cart() { var host = document.getElementById("cart-host"), open = !!(host && host.children.length); wrap.inert = open; if (skip) skip.inert = open; }
     var host = document.getElementById("cart-host"); if (host) new MutationObserver(cart).observe(host, { childList: true });
     if (st.still) motion();
+    try { if (sessionStorage.getItem("bakery-a11y-focus")) { sessionStorage.removeItem("bakery-a11y-focus"); btn.focus({ preventScroll: true }); } } catch (e) { /* לא חובה */ }
   }
   /* אחרי שהעגלה נבנתה */
   if (document.readyState === "complete") build(); else { var done = false; function go() { if (!done) { done = true; build(); } } document.addEventListener("DOMContentLoaded", function () { setTimeout(go, 0); }); window.addEventListener("load", go); }
