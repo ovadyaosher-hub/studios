@@ -83,3 +83,20 @@ body.tour main :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 canvas.tour-video { transition: none; }
 html.a11y-still .tour-dust, html.a11y-still .tour-glow { display: none; }
 .tour-scene.off { opacity: 0 !important; }
+/* אחרי המוצרים: כל חלק נשאר על המסך בזמן שהמצלמה ממשיכה מאחוריו, ולכן אין רקע ריק. כשהתנועה כבויה העמוד רגיל */
+.tour-pin { position: sticky; }
+.tour-hold { pointer-events: none; }
+html.a11y-still .tour-pin { position: static; } html.a11y-still .tour-hold { display: none; }
+@media (prefers-reduced-motion: reduce) { .tour-pin { position: static; } .tour-hold { display: none; } }
+/* הפס התחתון: סוף הגלילה, בז בהיר בגוון הקיר שמאחורי הלוגו. רק הצבעים השתנו */
+body.tour .foot { background: #e9ddcf; color: #2b1d12; box-shadow: 0 3px 0 #e9ddcf; }
+body.tour .foot a { color: #2b1d12; }
+body.tour .foot a:focus-visible { outline-color: #2b1d12; }
+/* הילה שחורה אחת מאחורי כל הקרוסלה, במקום ההילה הכתומה סביב המוצר הקדמי. מעבר צבע קבוע (בלי טשטוש), ונמוגה לאפס בכל צד לפני הקצה */
+body.tour .ring-card, body.tour .ring-card.sel { box-shadow: 0 6px 18px rgba(29,21,16,.3); }
+body.tour .ring-mount { position: relative; isolation: isolate; --mid: 132px; --gh: 200px; }
+@media (min-width: 900px) { body.tour .ring-mount { --mid: 180px; --gh: 290px; } }
+body.tour .ring-mount::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: 50%; width: min(100vw, 1500px); margin-left: calc(min(100vw, 1500px) / -2); top: calc(var(--mid) - var(--gh)); height: calc(var(--gh) * 2);
+  background: radial-gradient(30% 50% at 30% 50%, rgba(8,5,3,0.628) 0%, rgba(8,5,3,0.599) 15%, rgba(8,5,3,0.520) 30%, rgba(8,5,3,0.399) 45%, rgba(8,5,3,0.257) 60%, rgba(8,5,3,0.120) 75%, rgba(8,5,3,0.031) 88%, rgba(8,5,3,0.000) 100%),
+    radial-gradient(36% 50% at 50% 50%, rgba(8,5,3,0.598) 0%, rgba(8,5,3,0.571) 15%, rgba(8,5,3,0.495) 30%, rgba(8,5,3,0.380) 45%, rgba(8,5,3,0.246) 60%, rgba(8,5,3,0.116) 75%, rgba(8,5,3,0.030) 88%, rgba(8,5,3,0.000) 100%),
+    radial-gradient(30% 50% at 70% 50%, rgba(8,5,3,0.628) 0%, rgba(8,5,3,0.599) 15%, rgba(8,5,3,0.520) 30%, rgba(8,5,3,0.399) 45%, rgba(8,5,3,0.257) 60%, rgba(8,5,3,0.120) 75%, rgba(8,5,3,0.031) 88%, rgba(8,5,3,0.000) 100%); }
