@@ -29,7 +29,7 @@
   function build() {
     var wrap = make("div", "a11y"); wrap.setAttribute("role", "region"); wrap.setAttribute("aria-label", "נגישות");
     var btn = make("button", "a11y-btn"); btn.type = "button"; btn.setAttribute("aria-label", "תפריט נגישות"); btn.title = "תפריט נגישות"; btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "a11y-panel");
-    btn.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="20.5" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="24" cy="13.2" r="3.4" fill="currentColor"/><path d="M13.5 19.2 21 21v6.5L17.8 37M34.500 19.2 27 21v6.5L30.200 37M21 21h6M21 27.500h6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 21h6v7h-6z" fill="currentColor"/></svg>';
+    btn.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2.4"/><path transform="translate(7.2 7.2) scale(1.4)" fill="currentColor" d="M20.5 6c-2.610.7-5.670 1-8.500 1s-5.890-.3-8.500-1L3 8c1.860.5 4 .83 6 1v13h2v-6h2v6h2V9c2-.17 4.140-.5 6-1l-.5-2zM12 6c1.100 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>';
     var panel = make("div", "a11y-panel"); panel.id = "a11y-panel"; panel.hidden = true; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-labelledby", "a11y-h");
     var head = make("div", "a11y-head"), h = make("h2", "", "נגישות"); h.id = "a11y-h"; h.tabIndex = -1;
     var x = make("button", "a11y-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "סגירת תפריט הנגישות"); head.appendChild(h); head.appendChild(x); panel.appendChild(head);
