@@ -253,9 +253,10 @@
     function best(g) { for (var k = tiers.length - 1; k >= 0; k--) { var t = tiers[k]; if (t.h && t.n >= Math.min((g + 1) * G, t.h.sizes.length)) return k; } return -1; }
     /* במכשיר חלש הגרסה הקלה מוצגת בזמן תנועה מהירה, והחדה חוזרת כשמאטים */
     function pick(g) { var k = best(g); return k > 0 && tiers[k].ms > 110 && Math.abs(speed) > 8 && tiers[0].n >= Math.min((g + 1) * G, tiers[0].h.sizes.length) ? 0 : k; }
+    /* במחשב הפענוח במעבד: כך כרטיס המסך פנוי לציור, ובמחשבים חלשים אין עיכובים. בטלפון הדפדפן בוחר */
     function decoder(t) {
       if (t.dec && t.dec.state === "configured") return t.dec;
-      t.dec = new VideoDecoder({ output: function (f) { t.out(f); }, error: function () {} }); t.dec.configure({ codec: t.h.codec, codedWidth: t.h.w, codedHeight: t.h.h, optimizeForLatency: true }); return t.dec;
+      t.dec = new VideoDecoder({ output: function (f) { t.out(f); }, error: function () {} }); t.dec.configure({ codec: t.h.codec, codedWidth: t.h.w, codedHeight: t.h.h, optimizeForLatency: true, hardwareAcceleration: phone ? "no-preference" : "prefer-software" }); return t.dec;
     }
     /* הפריים עולה ישר לכרטיס המסך כשהוא מפוענח, פעם אחת. בלי העתקה נוספת, ובלי עומס ברגע הציור */
     function keep(f) {
@@ -300,7 +301,7 @@
       }
       function put(f) {
         var w = f.displayWidth, h = f.displayHeight, i, s = null; for (i = 0; i < spare.length; i++) if (spare[i].width === w && spare[i].height === h) { s = spare.splice(i, 1)[0]; break; }
-        gl.activeTexture(gl.TEXTURE3); if (!s) { if (spare.length > 8) gl.deleteTexture(spare.shift().x); s = { x: tex(), width: w, height: h, close: function () { spare.push(s); } }; } else gl.bindTexture(gl.TEXTURE_2D, s.x);
+        gl.activeTexture(gl.TEXTURE3); if (!s) { if (spare.length > 24) gl.deleteTexture(spare.shift().x); s = { x: tex(), width: w, height: h, close: function () { spare.push(s); } }; } else gl.bindTexture(gl.TEXTURE_2D, s.x);
         try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f); } catch (e) { paintGL.direct = false; gl.deleteTexture(s.x); return null; } return s;
       }
       cv.addEventListener("webglcontextlost", function () { if (!self.dead) fail(); });
