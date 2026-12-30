@@ -257,14 +257,20 @@
       if (t.dec && t.dec.state === "configured") return t.dec;
       t.dec = new VideoDecoder({ output: function (f) { t.out(f); }, error: function () {} }); t.dec.configure({ codec: t.h.codec, codedWidth: t.h.w, codedHeight: t.h.h, optimizeForLatency: true }); return t.dec;
     }
-    function keep(f) { return createImageBitmap(f).then(function (b) { f.close(); return b; }, function (e) { f.close(); throw e; }); }
+    /* הפריים עולה ישר לכרטיס המסך כשהוא מפוענח, פעם אחת. בלי העתקה נוספת, ובלי עומס ברגע הציור */
+    function keep(f) {
+      if (draw === undefined) { try { draw = painter(); } catch (e) { draw = null; f.close(); fail(); return null; } if (!draw) cx = cv.getContext("2d"); }
+      if (draw && draw.direct) { var b = draw.put(f); if (b) { f.close(); return b; } }
+      return bitmap(f);
+    }
+    function bitmap(f) { return createImageBitmap(f).then(function (b) { f.close(); return b; }, function (e) { f.close(); throw e; }); }
     function decode(g, k) {
       var t = tiers[k], t0 = performance.now(), a = g * G, b = Math.min(a + G, t.h.sizes.length), P = []; busy = true;
       t.out = function (f) { var i = Math.round(f.timestamp * fps / 1e6) - a; P[i] = keep(f); };
       Promise.resolve().then(function () {
         var d = decoder(t); for (var i = a; i < b; i++) d.decode(new EncodedVideoChunk({ type: i === a ? "key" : "delta", timestamp: Math.round(i * 1e6 / fps), data: t.buf.subarray(t.off[i], t.off[i + 1]) }));
         return d.flush();
-      }).then(function () { return Promise.all(P); }).then(function (f) { if (f.length < b - a) throw 0; bad = 0; t.ms = (t.ms || 0) * .6 + (performance.now() - t0) * .4; if (self.dead) return; if (cache[g]) free(g); cache[g] = { f: f, k: k }; })
+      }).then(function () { return Promise.all(P); }).then(function (f) { if (f.length < b - a) { f.forEach(function (v) { if (v && v.close) v.close(); }); throw 0; } bad = 0; t.ms = (t.ms || 0) * .6 + (performance.now() - t0) * .4; if (self.dead) { f.forEach(function (v) { v.close(); }); return; } if (cache[g]) free(g); cache[g] = { f: f, k: k }; })
         .catch(function () { try { t.dec.close(); } catch (e) {} t.dec = null; if (++bad > 3) fail(); }).then(function () { busy = false; kick(); });
     }
     /* קודם הקטע שרואים, אחר כך הבאים בכיוון הגלילה. כשעומדים, הגרסה החדה מחליפה את הקלה */
@@ -286,18 +292,26 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "p"); gl.linkProgram(pr); gl.useProgram(pr); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       var u = {}; ["A", "B", "F", "t", "k"].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); }); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.F, 2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       function tex() { var x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (v) { gl.texParameteri(gl.TEXTURE_2D, v[0], v[1]); }); return x; }
-      var pool = [{ x: tex() }, { x: tex() }, { x: tex() }], ft = tex(), fi = -1, n = 0;
+      var pool = [{ x: tex() }, { x: tex() }, { x: tex() }], spare = [], ft = tex(), fi = -1, n = 0;
       function use(b, unit) {
-        var s = pool.filter(function (v) { return v.b === b; })[0]; gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.activeTexture(gl.TEXTURE0 + unit); if (b.x) { gl.bindTexture(gl.TEXTURE_2D, b.x); return; }
+        var s = pool.filter(function (v) { return v.b === b; })[0];
         if (s) gl.bindTexture(gl.TEXTURE_2D, s.x); else { s = pool.slice().sort(function (v, w) { return (v.n || 0) - (w.n || 0); })[0]; gl.bindTexture(gl.TEXTURE_2D, s.x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); s.b = b; } s.n = ++n;
       }
+      function put(f) {
+        var w = f.displayWidth, h = f.displayHeight, i, s = null; for (i = 0; i < spare.length; i++) if (spare[i].width === w && spare[i].height === h) { s = spare.splice(i, 1)[0]; break; }
+        gl.activeTexture(gl.TEXTURE3); if (!s) { if (spare.length > 8) gl.deleteTexture(spare.shift().x); s = { x: tex(), width: w, height: h, close: function () { spare.push(s); } }; } else gl.bindTexture(gl.TEXTURE_2D, s.x);
+        try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f); } catch (e) { paintGL.direct = false; gl.deleteTexture(s.x); return null; } return s;
+      }
       cv.addEventListener("webglcontextlost", function () { if (!self.dead) fail(); });
-      return function (a, b, i, t) {
-        if (cv.width !== a.width || cv.height !== a.height) { cv.width = a.width; cv.height = a.height; } gl.viewport(0, 0, cv.width, cv.height);
+      /* הקנבס בגודל קבוע: החלפה בין הגרסה הקלה לחדה לא בונה אותו מחדש */
+      function paintGL(a, b, i, t) {
+        var z = tiers[tiers.length - 1].h || tiers[0].h; if (cv.width < z.w) { cv.width = z.w; cv.height = z.h; } gl.viewport(0, 0, cv.width, cv.height);
         use(a, 0); if (b) use(b, 1); var k = 0;
         if (b && flow) { k = flow.s[i]; if (fi !== i) { fi = i; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ft); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE_ALPHA, flow.w, flow.h, 0, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE, flow.at(i)); } }
         gl.uniform1f(u.t, b ? t : 0); gl.uniform1f(u.k, k); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      };
+      }
+      paintGL.direct = true; paintGL.put = put; return paintGL;
     }
     /* מפת התנועה בין כל שני פריימים: קובץ אחד קטן, יורד אחרי תחילת הסרטון. עד שהוא מגיע מוצג הפריים הקרוב */
     function loadFlow() {
@@ -312,7 +326,6 @@
       var x = cur < 0 ? cur + tiers[0].h.sizes.length - 1 : cur, i = Math.floor(x + 1e-4), t = x - i, a, b = null; if (t < .02) t = 0;
       if (t && draw && flow && i < flow.n) b = at(i + 1); if (!b && t) { i = Math.round(x); t = 0; }
       a = at(i); if (!a) return false; var k = cache[Math.floor(i / G)].k; if (drawn === i + t && k === drawnTier) return true;
-      if (draw === undefined) { try { draw = painter(); } catch (e) { fail(); return false; } if (!draw) cx = cv.getContext("2d"); }
       if (draw) draw(a, b, i, t); else { if (cv.width !== a.width || cv.height !== a.height) { cv.width = a.width; cv.height = a.height; } cx.drawImage(a, 0, 0); }
       drawn = i + t; drawnTier = k;
       if (!self.on) { self.on = true; clearTimeout(guard); cv.classList.add("on"); stage.classList.add("film"); wake(); } return true;
