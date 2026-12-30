@@ -282,14 +282,14 @@
           t.h = JSON.parse(new TextDecoder().decode(a.subarray(4, 4 + L))); t.off = [0]; t.h.sizes.forEach(function (z, i) { t.off.push(t.off[i] + z); }); fps = t.h.fps; G = t.h.gop;
           buf = t.buf = new Uint8Array(t.off[t.h.sizes.length]); u = a.subarray(4 + L);
         }
-        buf.set(u, got); got += u.length; var N = t.h.sizes.length; while (t.n < N && t.off[t.n + 1] <= got) t.n++; if (!k && (t.n > 90 || t.n === N)) loadFlow();
+        buf.set(u, got); got += u.length; var N = t.h.sizes.length; while (t.n < N && t.off[t.n + 1] <= got) t.n++; if (!k && t.n === N) loadFlow();
         if (!self.on && !guard && t.n >= G) guard = setTimeout(function () { if (!self.on) fail(); }, 8000);
         kick();
       }
       fetch(urls[k], { priority: k ? "low" : "high" }).then(function (r) {
         if (!r.ok) throw 0; if (!r.body) return r.arrayBuffer().then(function (b) { feed(new Uint8Array(b)); });
-        var rd = r.body.getReader(); return (function next() { return rd.read().then(function (x) { if (t.stop) { rd.cancel(); return; } if (x.done) return; feed(x.value); return k ? quiet().then(next) : next(); }); })();
-      }).then(function () { var c = navigator.connection; if (!self.dead && urls[k + 1] && !(c && c.saveData)) quiet().then(function () { load(k + 1); }); }).catch(function () { if (!k && !self.on) fail(); });
+        var rd = r.body.getReader(); return (function next() { return rd.read().then(function (x) { if (t.stop) { rd.cancel(); return; } if (x.done) return; feed(x.value); return k && k === urls.length - 1 ? quiet().then(next) : next(); }); })();
+      }).then(function () { var c = navigator.connection; if (!self.dead && urls[k + 1] && !(c && c.saveData)) (k + 1 < urls.length - 1 ? Promise.resolve() : quiet()).then(function () { load(k + 1); }); }).catch(function () { if (!k && !self.on) fail(); });
     }
     /* הגרסה החדה יורדת רק כשלא גוללים, כדי שלא תתחרה בתנועה */
     function quiet() { return resting() ? Promise.resolve() : new Promise(function (y) { setTimeout(y, 200); }).then(quiet); }
@@ -298,7 +298,7 @@
     /* בתנועה מוצגים פריימים קלים על קנבס קטן (60 תמונות בשנייה גם במחשב חלש), וברגע שעוצרים החדים מחליפים אותם */
     function resting() { return performance.now() - movedAt > 140; }
     function moving() { movedAt = performance.now(); if (!settle) settle = setTimeout(function again() { if (self.dead) return; if (resting()) { settle = 0; kick(); } else settle = setTimeout(again, 150); }, 150); }
-    function pick(g) { return tiers[0].h && tiers[0].n >= Math.min((g + 1) * G, tiers[0].h.sizes.length) ? 0 : best(g); }
+    function pick(g) { for (var k = Math.min(tiers.length, Math.max(1, urls.length - 1)) - 1; k >= 0; k--) if (tiers[k].h && tiers[k].n >= Math.min((g + 1) * G, tiers[k].h.sizes.length)) return k; return best(g); }
     /* lanes = כמה מפענחים במקביל. אחד היה המהיר ביותר בבדיקות */
     function decoder(t, n) {
       if (!t.dec) { t.dec = []; t.out = []; } if (t.dec[n] && t.dec[n].state === "configured") return t.dec[n];
@@ -346,7 +346,7 @@
       }
       cv.addEventListener("webglcontextlost", function () { if (!self.dead) fail(); });
       var api = function (a, b, i, t) {
-        var bw = resting() ? a.width : Math.min(a.width, tiers[0].h.w), bh = Math.round(bw * a.height / a.width); if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+        var bw = resting() ? a.width : Math.min(a.width, (tiers[urls.length - 2] || tiers[0]).h ? (tiers[urls.length - 2] || tiers[0]).h.w : a.width), bh = Math.round(bw * a.height / a.width); if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
         var z = Math.max(W / bw, H / bh), dw = bw * z, dh = bh * z, vm = Math.max(W, H); gl.uniform4f(u.g, (.1 * vm - W / 2) / dw + .5, (-.1 * vm - H / 2) / dh + .5, dw / (.6 * vm), dh / (.6 * vm)); gl.uniform1f(u.v, light); gl.viewport(0, 0, cv.width, cv.height);
         use(a, 0); if (b) use(b, 1); var k = 0;
         if (b && flow) { k = flow.s[i]; if (fi !== i) { fi = i; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ft); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE_ALPHA, flow.w, flow.h, 0, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE, flow.at(i)); } }
