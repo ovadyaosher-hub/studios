@@ -68,8 +68,10 @@ html.a11y-contrast :focus-visible { outline: 3px solid #0ff !important; outline-
 @media (forced-colors: active) { .a11y-btn { border: 2px solid ButtonText; } }
 main:focus { outline: none; }
 
-/* ניגודיות של 4.5:1 לטקסט קטן מעל הסרטון: שכבת הכהיה דקה, וטקסט משנה בהיר יותר */
-.tour-stage::after { content: ""; position: absolute; inset: 0; z-index: 4; background: rgba(15,8,2,.15); }
+/* ניגודיות של 4.5:1 לטקסט קטן מעל הסרטון: הכהיה רכה רק מאחורי הטקסט, כדי שהסרטון עצמו יישאר ברור */
 html:not(.a11y-contrast) body.tour main { --ink2: #fff; }
+html:not(.a11y-contrast) body.tour main :is(.hero-lead, .kicker, .lead-l, .tip, .ktog, .cat-name, .cat-n, .dt-top, .dt-vars, .count:not(:empty)) { background: rgba(15,8,2,.17); box-shadow: 0 0 16px 10px rgba(15,8,2,.17); border-radius: 12px; }
+html:not(.a11y-contrast) body.tour main .kicker { width: fit-content; }
 html:not(.a11y-contrast) body.tour :is(.hero-lead, .lead-l) { color: #fff; }
+html:not(.a11y-contrast) body.tour main .pill-glass { background: rgba(60,42,26,.45); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.6); }
 html:not(.a11y-contrast) body.tour main :is(.kicker, .dt-price, .ktog[aria-pressed="true"], .cat.on .cat-name) { color: #ffe3cf; }
