@@ -14,7 +14,7 @@
     /* תנועת המצלמה בסרטון, באחוזים מרוחב התמונה: soft = כמה רכה העצירה (קטן = רך יותר), speed = מהירות מרבית לשנייה, start = כמה מהר היא מתחילה לזוז */
     soft: 6, speed: 90, start: 320,
     /* גלילה בגלגלת: העמוד והמצלמה זזים יחד. ease = כמה מהר נעצרים (קטן = רך יותר), cam = מהירות מצלמה נעימה, באחוזים מרוחב התמונה לשנייה */
-    ease: 6.5, cam: 46, film: 3.5,
+    ease: 6.5, cam: 46, floor: 240, film: 3.5,
     glide: 7,      // רכות הגלילה: קטן יותר = המצלמה ממשיכה לגלוש יותר זמן
     dust: 26,
     veil: [0.2, 0.5],  // כהות הרקע: כשרואים רק את הסיור, וכשיש מעליו טקסט
@@ -118,7 +118,9 @@
       "vec3 col(sampler2D T,vec2 u,vec2 x){return texture2D(T,vec2((u.x-x.x)/x.y,u.y)).rgb;}" +
       "void main(){vec3 h=hit(DA,wa,ca);vec3 o=col(A,h.xy,xa);if(mixv>0.){vec3 g=hit(DB,wb,cb);float m=smoothstep(0.,1.,clamp(mixv*1.5-(1.-g.z)*.5,0.,1.));o=mix(o,col(B,g.xy,xb),m);}gl_FragColor=vec4(o,1.);}";
     function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; }
-    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(pr, 0, "p"); gl.linkProgram(pr); gl.useProgram(pr);
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); /* האור החם וההכהיה הם חלק מהציור, ולא שכבות נפרדות מעל המסך: השכבות האלה האטו מחשבים חלשים */
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision highp float;varying vec2 q;uniform sampler2D A,B,F;uniform float t,k,v;uniform vec4 g;void main(){vec2 f=vec2(0.);if(k>0.){vec4 c=texture2D(F,q);f=(vec2(c.r,c.a)*255.-128.)/127.*k;}vec3 c=t<=0.?texture2D(A,q).rgb:mix(texture2D(A,q-f*t).rgb,texture2D(B,q+f*(1.-t)).rgb,t);float d=length((q-g.xy)*g.zw);if(d<1.){float a=d<.45?mix(.3,.1,d/.45):.1*(1.-(d-.45)/.55);c=mix(c,vec3(1.,.77,.47),a);}gl_FragColor=vec4(mix(c,vec3(.086,.051,.024),v),1.);}"));
+      gl.linkProgram(pr); gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     var U = {}; ["A", "B", "DA", "DB", "wa", "wb", "ca", "cb", "xa", "xb", "mixv"].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
     ["A", "B", "DA", "DB"].forEach(function (n, i) { gl.uniform1i(U[n], i); });
@@ -216,8 +218,8 @@
     var dt = Math.min(.08, drive.t ? (now - drive.t) / 1000 : .016), n = Math.ceil(dt / .008), h = dt / n, e = SET.ease; drive.t = now;
     /* גבול המהירות נקבע לפי המצלמה: בפנייה העמוד מאט יחד איתה. בגלילה ארוכה הגבול עולה */
     var a = moved(second(drive.x)), b = moved(second(drive.x + (drive.to >= drive.x ? 40 : -40))), per = Math.abs(b - a) / 40, sp = Math.abs(second(drive.x + (drive.to >= drive.x ? 40 : -40)) - second(drive.x)) / 40, far = Math.abs(drive.to - drive.x), cap = Math.min(6000, SET.cam * (1 + far / 900) / Math.max(per, .004), SET.film * (1 + far / 900) / Math.max(sp, 1e-4));
-    var wait = film && film.on && film.late && film.late(); if (wait) cap = Math.min(cap, Math.max(24, Math.abs(drive.v) * .8));   // הפריים עוד מפוענח: מאטים יחד במקום לקפוץ
-    while (n--) { drive.v += (e * e * (drive.to - drive.x) - 2 * e * drive.v) * h; drive.v += (clamp(drive.v, -cap, cap) - drive.v) * (wait ? 1 : Math.min(1, h * 14)); drive.x += drive.v * h; }
+    var wait = film && film.on && film.late && film.late(); if (wait) cap = Math.min(cap, Math.max(SET.floor, Math.abs(drive.v) * .97));   // הפריים עוד מפוענח: מאטים מעט, אף פעם לא נעצרים
+    while (n--) { drive.v += (e * e * (drive.to - drive.x) - 2 * e * drive.v) * h; drive.v += (clamp(drive.v, -cap, cap) - drive.v) * Math.min(1, h * 14); drive.x += drive.v * h; }
     var end = Math.abs(drive.to - drive.x) < .3 && Math.abs(drive.v) < 6; if (end) drive.x = drive.to;
     window.scrollTo({ top: drive.x, behavior: "instant" }); drive.put = window.scrollY; shade(drive.x);
     if (film && !film.dead) { var sec = second(drive.x); if (film.now) film.now(sec); else film.seek(sec); if (film.on && !film.named) name(sec); }
@@ -237,7 +239,7 @@
     tag.classList.toggle("off", y + H > strip[0] && y < strip[1]);   // שם הסצנה לא מכסה את הקישורים בפס התחתון
     /* כהות לפי כמה מהמסך מכוסה בתוכן */
     var c = 0; covers.forEach(function (r) { c += Math.max(0, Math.min(r[1], y + H) - Math.max(r[0], y)) * (r[2] || 1); });
-    veil.style.opacity = lerp(SET.veil[0], SET.veil[1], ease(clamp(c / H * 1.5))).toFixed(3);
+    c = +lerp(SET.veil[0], SET.veil[1], ease(clamp(c / H * 1.5))).toFixed(3); veil.style.opacity = c; if (film && film.veil) film.veil(c);
   }
   /* מציירים רק כשגוללים או כשתמונה הגיעה. שום דבר ברקע לא זז לבד */
   function wake() { if (!raf) { raf = requestAnimationFrame(frame); } }
@@ -269,10 +271,10 @@
   /* נגן רציף: הסרטון ארוז כפריימים, מגיע בזרימה מההתחלה, ומפוענח בזיכרון סביב מקום הגלילה.
      אין קפיצות זמן בתוך וידאו, ולכן התנועה חלקה גם אחורה. urls: קלה ואז חדה. */
   function makeReel(urls, flowUrl, onfail) {
-    var self = { on: false }, cv = el("canvas", "tour-video"), cx = null, draw, flow = null, flowing = false, tiers = [], cache = {}, cur = 0, begun = false, goal = 0, dir = 1, drawn = -1, drawnTier = -1, busy = {}, lanes = [0], id = 0, prev = 0, bad = 0, fps = 30, G = 8, guard = 0;
+    var self = { on: false }, cv = el("canvas", "tour-video"), cx = null, draw, flow = null, flowing = false, tiers = [], cache = {}, cur = 0, begun = false, goal = 0, dir = 1, drawn = -1, drawnTier = -1, busy = {}, lanes = [0], id = 0, prev = 0, bad = 0, fps = 30, G = 8, guard = 0, spare = [], light = SET.veil[0], drawnLight = -1;
     stage.insertBefore(cv, glow);
-    function fail() { if (self.dead) return; self.dead = true; self.on = false; clearTimeout(guard); cv.remove(); for (var g in cache) free(g); tiers.forEach(function (t) { t.stop = true; (t.dec || []).forEach(function (d) { try { d.close(); } catch (e) {} }); }); onfail(); }
-    function free(g) { cache[g].f.forEach(function (b) { if (b && b.close) b.close(); }); delete cache[g]; }
+    function fail() { if (self.dead) return; self.dead = true; self.on = false; stage.classList.remove("lit"); clearTimeout(guard); cv.remove(); for (var g in cache) free(g); tiers.forEach(function (t) { t.stop = true; (t.dec || []).forEach(function (d) { try { d.close(); } catch (e) {} }); }); onfail(); }
+    function free(g) { cache[g].f.forEach(function (b) { if (!b) return; if (b.x) spare.push(b); else if (b.close) b.close(); }); delete cache[g]; }
     function load(k) {
       var t = tiers[k] = { n: 0 }, buf = null, got = 0, head = [], hl = 0;
       function feed(u) {
@@ -300,7 +302,11 @@
       if (!t.dec) { t.dec = []; t.out = []; } if (t.dec[n] && t.dec[n].state === "configured") return t.dec[n];
       var d = t.dec[n] = new VideoDecoder({ output: function (f) { t.out[n](f); }, error: function () {} }); d.configure({ codec: t.h.codec, codedWidth: t.h.w, codedHeight: t.h.h, optimizeForLatency: true }); return d;
     }
-    function keep(f) { return createImageBitmap(f).then(function (b) { f.close(); return b; }, function (e) { f.close(); throw e; }); }
+    /* הפריים עובר ישר לכרטיס המסך, בלי עותק ביניים */
+    function keep(f) {
+      if (draw === undefined) { try { draw = painter(); } catch (e) { draw = null; } if (!draw) { cv.remove(); cv = el("canvas", "tour-video"); stage.insertBefore(cv, glow); cx = cv.getContext("2d"); } }
+      if (draw) { var o = draw.put(f); f.close(); return o; }
+      return createImageBitmap(f).then(function (b) { f.close(); return b; }, function (e) { f.close(); throw e; }); }
     function decode(g, k) {
       var t = tiers[k], t0 = performance.now(), a = g * G, b = Math.min(a + G, t.h.sizes.length), P = [], n = lanes.indexOf(0); lanes[n] = 1; busy[g] = 1;
       var sink = function (f) { var i = Math.round(f.timestamp * fps / 1e6) - a; P[i] = keep(f); };
@@ -312,7 +318,7 @@
     }
     /* קודם הקטע שרואים, אחר כך הבאים בכיוון הגלילה. כשעומדים, הגרסה החדה מחליפה את הקלה */
     function pump() {
-      if (lanes.indexOf(0) < 0 || self.dead || !begun) return; var g = Math.floor(ix(cur) / G), M = Math.ceil(tiers[0].h.sizes.length / G), L = (rate > 14 ? [g, g + dir, g + 2 * dir, g + 3 * dir, g + 4 * dir] : [g, g + dir, g + 2 * dir, g - dir]).map(function (v) { return v >= M ? v - M : v; }), i, k, rest = Math.abs(goal - cur) < 1;
+      if (lanes.indexOf(0) < 0 || self.dead || !begun) return; var g = Math.floor(ix(cur) / G), M = Math.ceil(tiers[0].h.sizes.length / G), L = (rate > 2 ? [g, g + dir, g + 2 * dir, g + 3 * dir, g + 4 * dir, g - dir] : [g, g + dir, g - dir, g + 2 * dir]).map(function (v) { return v >= M ? v - M : v; }), i, k, rest = Math.abs(goal - cur) < 1;
       for (var c in cache) if (L.indexOf(+c) < 0) free(c);
       for (i = 0; i < L.length; i++) if (L[i] >= 0 && !cache[L[i]] && !busy[L[i]] && (k = pick(L[i])) >= 0) { decode(L[i], k); return pump(); }
       if (rest && lanes.indexOf(1) < 0) for (i = 0; i < L.length; i++) if (cache[L[i]] && (k = best(L[i])) > cache[L[i]].k) return decode(L[i], k);
@@ -327,20 +333,24 @@
       gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision highp float;varying vec2 q;uniform sampler2D A,B,F;uniform float t,k;void main(){vec2 f=vec2(0.);if(k>0.){vec4 c=texture2D(F,q);f=(vec2(c.r,c.a)*255.-128.)/127.*k;}gl_FragColor=t<=0.?texture2D(A,q):vec4(mix(texture2D(A,q-f*t).rgb,texture2D(B,q+f*(1.-t)).rgb,t),1.);}"));
       gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw 0; gl.useProgram(pr);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "p"); gl.linkProgram(pr); gl.useProgram(pr); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      var u = {}; ["A", "B", "F", "t", "k"].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); }); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.F, 2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      var u = {}; ["A", "B", "F", "t", "k", "v", "g"].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); }); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.F, 2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       function tex() { var x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (v) { gl.texParameteri(gl.TEXTURE_2D, v[0], v[1]); }); return x; }
-      var pool = [{ x: tex() }, { x: tex() }, { x: tex() }], ft = tex(), fi = -1, n = 0;
-      function use(b, unit) {
-        var s = pool.filter(function (v) { return v.b === b; })[0]; gl.activeTexture(gl.TEXTURE0 + unit);
-        if (s) gl.bindTexture(gl.TEXTURE_2D, s.x); else { s = pool.slice().sort(function (v, w) { return (v.n || 0) - (w.n || 0); })[0]; gl.bindTexture(gl.TEXTURE_2D, s.x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); s.b = b; } s.n = ++n;
-      }
+      var ft = tex(), fi = -1;
+      function use(b, unit) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, b.x); }
       cv.addEventListener("webglcontextlost", function () { if (!self.dead) fail(); });
-      return function (a, b, i, t) {
-        if (cv.width !== a.width || cv.height !== a.height) { cv.width = a.width; cv.height = a.height; } gl.viewport(0, 0, cv.width, cv.height);
+      var api = function (a, b, i, t) {
+        var bw = tiers[1] && tiers[1].h ? tiers[1].h.w : a.width, bh = Math.round(bw * a.height / a.width); if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+        var z = Math.max(W / bw, H / bh), dw = bw * z, dh = bh * z, vm = Math.max(W, H); gl.uniform4f(u.g, (.1 * vm - W / 2) / dw + .5, (-.1 * vm - H / 2) / dh + .5, dw / (.6 * vm), dh / (.6 * vm)); gl.uniform1f(u.v, light); gl.viewport(0, 0, cv.width, cv.height);
         use(a, 0); if (b) use(b, 1); var k = 0;
         if (b && flow) { k = flow.s[i]; if (fi !== i) { fi = i; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ft); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE_ALPHA, flow.w, flow.h, 0, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE, flow.at(i)); } }
         gl.uniform1f(u.t, b ? t : 0); gl.uniform1f(u.k, k); gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
+      api.put = function (f) {
+        var w = f.displayWidth, h = f.displayHeight, j = -1; spare.some(function (o, n) { if (o.width === w && o.height === h) { j = n; return true; } });
+        var o = j >= 0 ? spare.splice(j, 1)[0] : { x: tex(), width: w, height: h }; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.x);
+        if (o.ok) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, f); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f); o.ok = 1; return o;
+      };
+      return api;
     }
     /* מפת התנועה בין כל שני פריימים: קובץ אחד קטן, יורד אחרי תחילת הסרטון. עד שהוא מגיע מוצג הפריים הקרוב */
     function loadFlow() {
@@ -354,11 +364,10 @@
     function paint() {
       var x = cur < 0 ? cur + tiers[0].h.sizes.length - 1 : cur, i = Math.floor(x + 1e-4), t = x - i, a, b = null; if (t < .02) t = 0;
       if (t && draw && flow && i < flow.n) b = at(i + 1); if (!b && t) { i = Math.round(x); t = 0; }
-      a = at(i); if (!a) return false; var k = cache[Math.floor(i / G)].k; if (drawn === i + t && k === drawnTier) return true;
-      if (draw === undefined) { try { draw = painter(); } catch (e) { fail(); return false; } if (!draw) cx = cv.getContext("2d"); }
+      a = at(i); if (!a) return false; var k = cache[Math.floor(i / G)].k; if (drawn === i + t && k === drawnTier && (!draw || light === drawnLight)) return true;
       if (draw) draw(a, b, i, t); else { if (cv.width !== a.width || cv.height !== a.height) { cv.width = a.width; cv.height = a.height; } cx.drawImage(a, 0, 0); }
-      drawn = i + t; drawnTier = k;
-      if (!self.on) { self.on = true; clearTimeout(guard); cv.classList.add("on"); stage.classList.add("film"); wake(); } return true;
+      drawn = i + t; drawnTier = k; drawnLight = light;
+      if (!self.on) { self.on = true; clearTimeout(guard); cv.classList.add("on"); stage.classList.add("film"); if (draw) stage.classList.add("lit"); wake(); } return true;
     }
     /* המצלמה: מאיצה בעדינות עד מהירות נעימה ומאטה לקראת היעד, ולכן קליקים של הגלגלת מתחברים לתנועה אחת. בגלילה ארוכה היא מהירה יותר */
     var PERIOD = moved(1e9), place = 0, speed = 0, rate = 0, seenAt = 0, wait = 0, holds = 0;
@@ -381,6 +390,7 @@
       if (Math.abs(d) > 12) { kick(); return; }   // המצלמה עוד בדרך למקום הזה (למשל אחרי קפיצה בעמוד): ממשיכים לעקוב ברכות
       var n0 = performance.now(), dt = clamp((n0 - seenAt) / 1000, .008, .1); seenAt = n0; rate += (Math.abs(x - cur) / dt - rate) * .4; speed = d / dt; place += d; cur = x; prev = 0; paint(); pump(); if (self.on) name(ix(cur) / fps);
     };
+    self.veil = function (v) { light = v; };
     self.late = function () { return begun && (Math.abs(moved(Math.min(goal, top()) / fps) - place) > 2 || (cur < tiers[0].n - 1 && !both(cur))); };
     self.stop = function () { onfail = function () {}; fail(); };
     self.named = true;
