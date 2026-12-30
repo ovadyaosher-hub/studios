@@ -269,7 +269,7 @@
   /* נגן רציף: הסרטון ארוז כפריימים, מגיע בזרימה מההתחלה, ומפוענח בזיכרון סביב מקום הגלילה.
      אין קפיצות זמן בתוך וידאו, ולכן התנועה חלקה גם אחורה. urls: קלה ואז חדה. */
   function makeReel(urls, flowUrl, onfail) {
-    var self = { on: false }, cv = el("canvas", "tour-video"), cx = null, draw, flow = null, flowing = false, tiers = [], cache = {}, cur = 0, begun = false, goal = 0, dir = 1, drawn = -1, drawnTier = -1, busy = {}, lanes = [0], id = 0, prev = 0, bad = 0, fps = 30, G = 8, guard = 0, spare = [], light = SET.veil[0], drawnLight = -1;
+    var self = { on: false }, cv = el("canvas", "tour-video"), cx = null, draw, flow = null, flowing = false, tiers = [], cache = {}, cur = 0, begun = false, goal = 0, dir = 1, drawn = -1, drawnTier = -1, busy = {}, lanes = [0], id = 0, prev = 0, bad = 0, fps = 30, G = 8, guard = 0, spare = [], movedAt = 0, settle = 0, light = SET.veil[0], drawnLight = -1;
     stage.insertBefore(cv, glow);
     function fail() { if (self.dead) return; self.dead = true; self.on = false; stage.classList.remove("lit"); clearTimeout(guard); cv.remove(); for (var g in cache) free(g); tiers.forEach(function (t) { t.stop = true; (t.dec || []).forEach(function (d) { try { d.close(); } catch (e) {} }); }); onfail(); }
     function free(g) { cache[g].f.forEach(function (b) { if (!b) return; if (b.x) spare.push(b); else if (b.close) b.close(); }); delete cache[g]; }
@@ -293,8 +293,10 @@
     }
     function top() { return tiers.length ? tiers[0].n - 1 : -1; }
     function best(g) { for (var k = tiers.length - 1; k >= 0; k--) { var t = tiers[k]; if (t.h && t.n >= Math.min((g + 1) * G, t.h.sizes.length)) return k; } return -1; }
-    /* במכשיר חלש הגרסה הקלה מוצגת בזמן תנועה מהירה, והחדה חוזרת כשמאטים */
-    function pick(g) { var k = best(g); return k > 0 && (rate > 14 || (tiers[k].ms > 70 && Math.abs(speed) > 8)) && tiers[0].n >= Math.min((g + 1) * G, tiers[0].h.sizes.length) ? 0 : k; }
+    /* בתנועה מוצגים פריימים קלים על קנבס קטן (60 תמונות בשנייה גם במחשב חלש), וברגע שעוצרים החדים מחליפים אותם */
+    function resting() { return performance.now() - movedAt > 140; }
+    function moving() { movedAt = performance.now(); if (!settle) settle = setTimeout(function again() { if (self.dead) return; if (resting()) { settle = 0; kick(); } else settle = setTimeout(again, 150); }, 150); }
+    function pick(g) { return tiers[0].h && tiers[0].n >= Math.min((g + 1) * G, tiers[0].h.sizes.length) ? 0 : best(g); }
     /* lanes = כמה מפענחים במקביל. אחד היה המהיר ביותר בבדיקות */
     function decoder(t, n) {
       if (!t.dec) { t.dec = []; t.out = []; } if (t.dec[n] && t.dec[n].state === "configured") return t.dec[n];
@@ -316,10 +318,10 @@
     }
     /* קודם הקטע שרואים, אחר כך הבאים בכיוון הגלילה. כשעומדים, הגרסה החדה מחליפה את הקלה */
     function pump() {
-      if (lanes.indexOf(0) < 0 || self.dead || !begun) return; var g = Math.floor(ix(cur) / G), M = Math.ceil(tiers[0].h.sizes.length / G), L = (rate > 2 ? [g, g + dir, g + 2 * dir, g + 3 * dir, g + 4 * dir, g - dir] : [g, g + dir, g - dir, g + 2 * dir]).map(function (v) { return v >= M ? v - M : v; }), i, k, rest = Math.abs(goal - cur) < 1;
+      if (lanes.indexOf(0) < 0 || self.dead || !begun) return; var g = Math.floor(ix(cur) / G), M = Math.ceil(tiers[0].h.sizes.length / G), L = (rate > 2 ? [g, g + dir, g + 2 * dir, g + 3 * dir, g + 4 * dir, g - dir] : [g, g + dir, g - dir, g + 2 * dir]).map(function (v) { return v >= M ? v - M : v; }), i, k, rest = resting();
       for (var c in cache) if (L.indexOf(+c) < 0) free(c);
       for (i = 0; i < L.length; i++) if (L[i] >= 0 && !cache[L[i]] && !busy[L[i]] && (k = pick(L[i])) >= 0) { decode(L[i], k); return pump(); }
-      if (rest && lanes.indexOf(1) < 0) for (i = 0; i < L.length; i++) if (cache[L[i]] && (k = best(L[i])) > cache[L[i]].k) return decode(L[i], k);
+      if (rest && lanes.indexOf(1) < 0 && cache[g] && (k = best(g)) > cache[g].k) decode(g, k);
     }
     function ix(x) { var i = Math.round(x); return i < 0 && tiers[0].h ? Math.max(0, i + tiers[0].h.sizes.length - 1) : i; }
     function at(i) { var c = cache[Math.floor(i / G)]; return c && c.f[i % G]; }
@@ -338,7 +340,7 @@
       function use(b, unit) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, b.x); }
       cv.addEventListener("webglcontextlost", function () { if (!self.dead) fail(); });
       var api = function (a, b, i, t) {
-        var bw = tiers[1] && tiers[1].h ? tiers[1].h.w : a.width, bh = Math.round(bw * a.height / a.width); if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+        var bw = resting() ? a.width : Math.min(a.width, tiers[0].h.w), bh = Math.round(bw * a.height / a.width); if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
         var z = Math.max(W / bw, H / bh), dw = bw * z, dh = bh * z, vm = Math.max(W, H); gl.uniform4f(u.g, (.1 * vm - W / 2) / dw + .5, (-.1 * vm - H / 2) / dh + .5, dw / (.6 * vm), dh / (.6 * vm)); gl.uniform1f(u.v, light); gl.viewport(0, 0, cv.width, cv.height);
         use(a, 0); if (b) use(b, 1); var k = 0;
         if (b && flow) { k = flow.s[i]; if (fi !== i) { fi = i; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ft); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE_ALPHA, flow.w, flow.h, 0, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE, flow.at(i)); } }
@@ -363,7 +365,7 @@
     function paint() {
       var x = cur < 0 ? cur + tiers[0].h.sizes.length - 1 : cur, i = Math.floor(x + 1e-4), t = x - i, a, b = null; if (t < .02) t = 0;
       if (t && draw && flow && i < flow.n) b = at(i + 1); if (!b && t) { i = Math.round(x); t = 0; }
-      a = at(i); if (!a) return false; var k = cache[Math.floor(i / G)].k; if (drawn === i + t && k === drawnTier && (!draw || light === drawnLight)) return true;
+      a = at(i); if (!a) return false; var k = cache[Math.floor(i / G)].k; if (drawn !== i + t) moving(); else if (k === drawnTier && (!draw || light === drawnLight)) return true;
       if (draw) draw(a, b, i, t); else { if (cv.width !== a.width || cv.height !== a.height) { cv.width = a.width; cv.height = a.height; } cx.drawImage(a, 0, 0); }
       drawn = i + t; drawnTier = k; drawnLight = light;
       if (!self.on) { self.on = true; clearTimeout(guard); cv.classList.add("on"); stage.classList.add("film"); if (draw) stage.classList.add("lit"); wake(); } return true;
