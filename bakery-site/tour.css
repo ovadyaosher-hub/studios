@@ -75,3 +75,6 @@ body.tour main :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 /* מסך נמוך: הפס נשאר כולו במסך הראשון */
 @media (min-width: 900px) and (max-height: 800px) { body.tour { --s: 18px; --mq: 80px; } body.tour .hero-content img { width: 130px; height: 130px; } body.tour .hero h1 { font-size: 3.2rem; } }
 @media (max-width: 899px) and (max-height: 600px) { body.tour { --s: 14px; } }
+/* שם הסצנה, מעל התפריט הצף */
+.tour-scene { position: fixed; z-index: 20; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translate(-50%, 8px); padding: 6px 16px; border-radius: 99px; background: rgba(22,13,6,.72); color: #fff; font-size: .95rem; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .35s, transform .35s; }
+.tour-scene.on { opacity: 1; transform: translate(-50%, 0); }

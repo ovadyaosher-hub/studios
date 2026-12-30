@@ -33,6 +33,10 @@
   ];
   /* באיזו תמונה נמצאים כשמגיעים לכל חלק באתר. מספר במקום שם = חלק מגובה המסך */
   var STOPS = [["#top", 0], [0.3, 2], ["#menu", 2.3], ["#menu", 6, 1], ["#about", 7], ["#watch", 8], ["#visit", 9]];
+  /* סרטון הסיור: באיזו שנייה נמצאים כשמגיעים לכל חלק באתר (אותו מבנה כמו STOPS) */
+  var FILM = [["#top", 0], ["#menu", 6.5], ["#menu", 18.9, 1], ["#about", 22.9], ["#watch", 28.5], ["#visit", 34.9], ["end", 38.8]];
+  /* שם הסצנה שמופיע לרגע בתחתית: [מאיזו שנייה, שם] */
+  var SCENES = [[0, ""], [3, "ברוכים הבאים"], [10, "המאפים החמים"], [13.6, "מדפי הלחם"], [16.6, "הקופה והקינוחים"], [20.5, "יוצאים החוצה"], [27, "הישיבה בחוץ"], [36.5, "חוזרים לכניסה"]];
   var DIR = "tour/", CROP = 932 / 1664, AR = 1664 / 936, N = SHOTS.length;
 
   var calm = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false }, still = calm.matches;
@@ -51,7 +55,7 @@
   var main = document.getElementById("main"), fade = el("div", "tour-fade"); fade.setAttribute("aria-hidden", "true"); fade.style.opacity = SET.fade; main.insertBefore(fade, main.firstChild);
   imgs.forEach(function (i) { i.alt = ""; });
 
-  var W = 0, H = 0, tall = false, marks = [], covers = [], pos = -1, goal = 0, last = 0, raf = 0, slow = 0, quality = 1, gl3 = null, seen = {}, film = null, endY = 1;
+  var W = 0, H = 0, tall = false, marks = [], reel = [], covers = [], pos = -1, goal = 0, last = 0, raf = 0, slow = 0, quality = 1, gl3 = null, seen = {}, film = null, endY = 1;
 
   /* ---- טעינה: רק התמונות הקרובות. קובץ חתוך וקל למסך עומד ---- */
   var files = {};
@@ -158,15 +162,25 @@
     var r = stage.getBoundingClientRect(), t = r.width / r.height < .95, y = window.scrollY;
     W = r.width; H = r.height; if (t !== tall) { tall = t; seen = {}; if (gl3) gl3.reset(); }
     if (dustC.width !== Math.round(W) || dustC.height !== Math.round(H)) { dustC.width = W; dustC.height = H; }
-    marks = STOPS.map(function (s) { if (typeof s[0] === "number") return [s[0] * H, s[1]]; var b = document.querySelector(s[0]).getBoundingClientRect(); return [s[0] === "#top" ? 0 : (s[2] ? b.bottom - H * .7 : b.top - H * .25) + y, s[1]]; });
+    function spots(list) { return list.map(function (s) { if (s[0] === "end") return [document.documentElement.scrollHeight - H, s[1]]; if (typeof s[0] === "number") return [s[0] * H, s[1]]; var b = document.querySelector(s[0]).getBoundingClientRect(); return [s[0] === "#top" ? 0 : (s[2] ? b.bottom - H * .7 : b.top - H * .25) + y, s[1]]; }); }
+    marks = spots(STOPS); reel = spots(FILM);
     var end = document.documentElement.scrollHeight - H; marks.forEach(function (m, i) { if (i) m[0] = Math.max(m[0], marks[i - 1][0] + 1); }); var z = marks[marks.length - 1]; if (z[0] > end) z[0] = Math.max(end, marks[marks.length - 2][0] + 1);
-    endY = Math.max(1, end);
+    endY = Math.max(1, end); reel.forEach(function (m, i) { m[0] = Math.min(m[0], endY - (reel.length - 1 - i)); if (i) m[0] = Math.max(m[0], reel[i - 1][0] + 1); });
     /* הפייד: מתחיל קצת מעל "חיפוש מוצר" ונגמר קצת אחרי "מהמטבח אל הצלחת" */
     var m0 = main.getBoundingClientRect().top, f0 = document.querySelector(".tools-row").getBoundingClientRect().top - m0 - 70, f1 = document.getElementById("watch-h").getBoundingClientRect().bottom - m0 + 150;
     fade.style.top = f0 + "px"; fade.style.height = Math.max(0, f1 - f0) + "px";
     covers = ["#menu", "#about", "#watch", "#visit"].map(function (s) { var b = document.querySelector(s).getBoundingClientRect(); return [b.top + y, b.bottom + y]; });
   }
   function where(y) { for (var i = 1; i < marks.length; i++) if (y < marks[i][0]) return toPos(lerp(toCum(marks[i - 1][1]), toCum(marks[i][1]), clamp((y - marks[i - 1][0]) / (marks[i][0] - marks[i - 1][0])))); return N - 1; }
+
+  function second(y) { for (var i = 1; i < reel.length; i++) if (y < reel[i][0]) return lerp(reel[i - 1][1], reel[i][1], clamp((y - reel[i - 1][0]) / (reel[i][0] - reel[i - 1][0]))); return reel[reel.length - 1][1]; }
+  /* שם הסצנה: מופיע לרגע כשנכנסים אליה, ולא חוסם לחיצות */
+  var tag = el("div", "tour-scene", document.body), scene = -1, tagT = 0; tag.setAttribute("aria-hidden", "true");
+  function name(t) {
+    var k = 0; SCENES.forEach(function (s, i) { if (t >= s[0]) k = i; }); if (k === scene) return; var first = scene < 0; scene = k; clearTimeout(tagT);
+    if (first || !SCENES[k][1]) { tag.classList.remove("on"); return; }
+    tag.textContent = SCENES[k][1]; tag.classList.add("on"); tagT = setTimeout(function () { tag.classList.remove("on"); }, 1800);
+  }
 
   function shade(y) {
     /* כהות לפי כמה מהמסך מכוסה בתוכן */
@@ -179,7 +193,7 @@
     raf = 0; var raw = last ? (now - last) / 1000 : 0, dt = Math.min(.1, raw || .016), y = window.scrollY; shade(y);
     goal = still ? SET.still : where(y);
     var d = goal - pos, busy = !still && pos >= 0 && Math.abs(d) > .0012; pos = busy ? pos + d * (1 - Math.exp(-dt * SET.glide)) : goal;
-    if (film && film.on) { film.seek(clamp(y / endY)); last = 0; return; }
+    if (film && film.on) { var sec = second(y); film.seek(sec); name(sec); last = 0; return; }
     if (view === gl3 && gl3 && raw && raw < .5) { slow = clamp(slow + (raw > .045 ? 1 : -1), 0, 90); if (slow === 90) { slow = 0; if (quality > .6) quality -= .25; else gl3.off(); } }
     var a = Math.min(N - 1, Math.floor(pos)), f = pos - a, b = null, mix = 0, ahead = goal >= pos ? 1 : -1;
     if (a + 1 < N && !still) { var t = SHOTS[a].next; mix = ease(clamp((f - t[0]) / t[1])); if (mix >= 1) { a++; mix = 0; } else if (mix > 0) b = a + 1; }
@@ -203,11 +217,11 @@
     var v = document.createElement("video"), self = { on: false }, want = 0, blob = null; v.className = "tour-video"; v.muted = true; v.playsInline = true; v.preload = "auto"; v.tabIndex = -1; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.disableRemotePlayback = true;
     function drop() { if (self.dead) return; self.dead = true; self.on = false; clearTimeout(timer); v.classList.remove("on"); v.removeAttribute("src"); v.load(); v.remove(); if (blob) URL.revokeObjectURL(blob); stage.classList.remove("film"); wake(); }
     var timer = setTimeout(function () { if (!self.on) drop(); }, 20000);
-    function step() { if (self.dead || !v.duration || v.seeking) return; var t = want * Math.max(0, v.duration - .05); if (Math.abs(v.currentTime - t) > .02) { var d = t - v.currentTime; v.currentTime = Math.abs(d) < .04 ? t : v.currentTime + d * .45; } }
+    function step() { if (self.dead || !v.duration || v.seeking) return; var t = Math.min(want, Math.max(0, v.duration - .05)); if (Math.abs(v.currentTime - t) > .02) { var d = t - v.currentTime; v.currentTime = Math.abs(d) < .04 ? t : v.currentTime + d * .45; } }
     self.seek = function (p) { want = p; step(); };
     v.addEventListener("seeked", function () { if (!self.on && !self.dead && v.readyState >= 2) show(); step(); });
-    v.addEventListener("loadeddata", function () { want = clamp(window.scrollY / endY); if (isFinite(v.duration) && v.duration > 0) v.currentTime = Math.max(.001, want * (v.duration - .05)); else drop(); });
-    v.addEventListener("error", drop);
+    v.addEventListener("loadeddata", function () { want = second(window.scrollY); if (isFinite(v.duration) && v.duration > 0) v.currentTime = Math.max(.001, Math.min(want, v.duration - .05)); else drop(); });
+    v.addEventListener("error", function () { if (blob && !self.dead) { URL.revokeObjectURL(blob); blob = null; v.src = src; } else drop(); });
     function show() { self.on = true; clearTimeout(timer); v.classList.add("on"); stage.classList.add("film"); if (gl3 && !gl3.dead) setTimeout(function () { if (self.on) gl3.reset(); }, 800); wake(); }
     /* אייפון מציג פריימים רק אחרי play אחד בתוך נגיעה */
     window.addEventListener("touchend", function () { if (self.dead) return; var p = v.play(); if (p && p.then) p.then(function () { v.pause(); step(); }, function () {}); }, { once: true, passive: true });
@@ -243,7 +257,7 @@
     if ("ResizeObserver" in window) new ResizeObserver(again).observe(document.body);
     window.addEventListener("resize", again); window.addEventListener("load", again); window.addEventListener("scroll", wake, { passive: true });
     if (calm.addEventListener) calm.addEventListener("change", function () { location.reload(); });
-    if (CFG.JOURNEY_VIDEO && !still) film = makeFilm(CFG.JOURNEY_VIDEO);
+    if (CFG.JOURNEY_VIDEO && !still) film = makeFilm(tall && CFG.JOURNEY_VIDEO_PHONE || CFG.JOURNEY_VIDEO);
     bar(); wake();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
