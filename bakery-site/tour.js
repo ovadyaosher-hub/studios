@@ -227,7 +227,7 @@
   /* נגן רציף: הסרטון ארוז כפריימים, מגיע בזרימה מההתחלה, ומפוענח בזיכרון סביב מקום הגלילה.
      אין קפיצות זמן בתוך וידאו, ולכן התנועה חלקה גם אחורה. urls: קלה ואז חדה. */
   function makeReel(urls, flowUrl, onfail) {
-    var self = { on: false }, cv = el("canvas", "tour-video"), cx = null, draw, flow = null, flowing = false, tiers = [], cache = {}, cur = 0, begun = false, goal = 0, dir = 1, drawn = -1, drawnTier = -1, busy = false, id = 0, prev = 0, bad = 0, fps = 30, G = 8, guard = 0;
+    var self = { on: false }, cv = el("canvas", "tour-video"), cx = null, draw, flow = null, flowing = false, tiers = [], cache = {}, cur = 0, begun = false, goal = 0, dir = 1, drawn = -1, drawnTier = -1, busy = false, id = 0, prev = 0, bad = 0, fps = 30, G = 8, guard = 0, calmAt = 0, calmT = 0;
     stage.insertBefore(cv, glow);
     function fail() { if (self.dead) return; self.dead = true; self.on = false; clearTimeout(guard); cv.remove(); for (var g in cache) free(g); tiers.forEach(function (t) { t.stop = true; try { t.dec.close(); } catch (e) {} }); onfail(); }
     function free(g) { cache[g].f.forEach(function (b) { if (b && b.close) b.close(); }); delete cache[g]; }
@@ -252,7 +252,7 @@
     function top() { return tiers.length ? tiers[0].n - 1 : -1; }
     function best(g) { for (var k = tiers.length - 1; k >= 0; k--) { var t = tiers[k]; if (t.h && t.n >= Math.min((g + 1) * G, t.h.sizes.length)) return k; } return -1; }
     /* במכשיר חלש הגרסה הקלה מוצגת בזמן תנועה מהירה, והחדה חוזרת כשמאטים */
-    function pick(g) { var k = best(g); return k > 0 && tiers[k].ms > 110 && Math.abs(speed) > 8 && tiers[0].n >= Math.min((g + 1) * G, tiers[0].h.sizes.length) ? 0 : k; }
+    function pick(g) { var k = best(g); return k > 0 && tiers[k].ms > 110 && Math.abs(speed) > 25 && tiers[0].n >= Math.min((g + 1) * G, tiers[0].h.sizes.length) ? 0 : k; }
     /* במחשב הפענוח במעבד: כך כרטיס המסך פנוי לציור, ובמחשבים חלשים אין עיכובים. בטלפון הדפדפן בוחר */
     function decoder(t) {
       if (t.dec && t.dec.state === "configured") return t.dec;
@@ -276,10 +276,12 @@
     }
     /* קודם הקטע שרואים, אחר כך הבאים בכיוון הגלילה. כשעומדים, הגרסה החדה מחליפה את הקלה */
     function pump() {
-      if (busy || self.dead || !begun) return; var g = Math.floor(ix(cur) / G), M = Math.ceil(tiers[0].h.sizes.length / G), L = [g, g + dir, g + 2 * dir, g - dir].map(function (v) { return v >= M ? v - M : v; }), i, k, rest = Math.abs(goal - cur) < 1;
+      if (busy || self.dead || !begun) return; var g = Math.floor(ix(cur) / G), M = Math.ceil(tiers[0].h.sizes.length / G), L = [g, g + dir, g + 2 * dir, g - dir].map(function (v) { return v >= M ? v - M : v; }), i, k, rest = Math.abs(goal - cur) < 1 && Math.abs(speed) < 1;
       for (var c in cache) if (L.indexOf(+c) < 0) free(c);
       for (i = 0; i < L.length; i++) if (L[i] >= 0 && !cache[L[i]] && (k = pick(L[i])) >= 0) return decode(L[i], k);
-      if (rest) for (i = 0; i < L.length; i++) if (cache[L[i]] && (k = best(L[i])) > cache[L[i]].k) return decode(L[i], k);
+      /* חידוד רק אחרי חצי שנייה של מנוחה, קטע אחד בכל פעם, כדי שלא יכביד בין קליק לקליק */
+      if (!rest) { calmAt = 0; return; } var now = performance.now(); if (!calmAt) calmAt = now + 500;
+      for (i = 0; i < L.length; i++) if (cache[L[i]] && (k = best(L[i])) > cache[L[i]].k) { if (now < calmAt) { clearTimeout(calmT); calmT = setTimeout(kick, calmAt - now + 5); return; } calmAt = now + 150; return decode(L[i], k); }
     }
     function ix(x) { var i = Math.round(x); return i < 0 && tiers[0].h ? Math.max(0, i + tiers[0].h.sizes.length - 1) : i; }
     function at(i) { var c = cache[Math.floor(i / G)]; return c && c.f[i % G]; }
