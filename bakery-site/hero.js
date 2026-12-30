@@ -43,12 +43,19 @@
   cards.forEach(function (c) {
     var v = c.querySelector("video"), b = c.querySelector(".vsound");
     if ("IntersectionObserver" in window && !reduce) {
-      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }); }, { threshold: 0.6 }).observe(v);
+      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && !c._held && !(window.A11Y && window.A11Y.still())) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }); }, { threshold: 0.6 }).observe(v);
     }
+    /* השהיה והפעלה לכל סרטון. מי שעצר סרטון, הוא לא יתחיל שוב לבד */
+    var what = (v.getAttribute("aria-label") || "").replace("סרטון: ", ""), pb = document.createElement("button"); pb.type = "button"; pb.className = "vplay"; c.insertBefore(pb, b);
+    function look() { pb.innerHTML = v.paused ? '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.500v15l12-7.500z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z" fill="currentColor"/></svg>'; pb.setAttribute("aria-label", (v.paused ? "הפעלת הסרטון: " : "השהיית הסרטון: ") + what); }
+    ["play", "pause"].forEach(function (n) { v.addEventListener(n, look); }); look();
+    pb.addEventListener("click", function () { if (v.paused) { c._held = false; var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { c._held = true; v.pause(); } });
+    window.addEventListener("a11y:motion", function (e) { if (e.detail.still) v.pause(); });
+    if (b) { b.removeAttribute("aria-pressed"); b.setAttribute("aria-label", "הפעלת קול: " + what); }
     if (b) b.addEventListener("click", function () {
       var turnOn = v.muted;
-      cards.forEach(function (o) { var ov = o.querySelector("video"), ob = o.querySelector(".vsound"); ov.muted = true; ob.setAttribute("aria-pressed", "false"); ob.textContent = "הפעלת קול"; });
-      if (turnOn) { v.muted = false; b.setAttribute("aria-pressed", "true"); b.textContent = "השתקה"; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      cards.forEach(function (o) { var ov = o.querySelector("video"), ob = o.querySelector(".vsound"); ov.muted = true; ob.textContent = "הפעלת קול"; ob.setAttribute("aria-label", "הפעלת קול: " + (ov.getAttribute("aria-label") || "").replace("סרטון: ", "")); });
+      if (turnOn) { v.muted = false; c._held = false; b.textContent = "השתקה"; b.setAttribute("aria-label", "השתקה: " + what); var p = v.play(); if (p && p.catch) p.catch(function () {}); }
     });
   });
 

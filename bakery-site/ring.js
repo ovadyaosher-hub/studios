@@ -107,13 +107,14 @@
     view.style.height = (CH + 60) + "px";
     view.setAttribute("role", "group"); view.setAttribute("aria-roledescription", "קרוסלה"); view.setAttribute("aria-label", label + ". גללו עם האצבע או עם החיצים"); view.tabIndex = 0;
     var cards = items.map(function (p, i) {
-      var c = make("div", "ring-card"); c.style.width = CW + "px"; c.style.height = CH + "px"; c.style.marginLeft = (-CW / 2) + "px"; c.style.marginTop = (-CH / 2) + "px";
+      var c = make("div", "ring-card"); c.setAttribute("role", "button"); c.tabIndex = -1; c.style.width = CW + "px"; c.style.height = CH + "px"; c.style.marginLeft = (-CW / 2) + "px"; c.style.marginTop = (-CH / 2) + "px";
       var img = make("img", "ring-img"); img.alt = ""; img.src = photoFor(p, i); img.loading = "lazy"; img.decoding = "async"; img.draggable = false;
       var shade = make("div", "ring-shade");
       var ico = svgIcon(iconFor(p));
       var meta = make("div", "ring-meta"); meta.appendChild(make("span", "ring-name", p.name));
       var lo = Math.min.apply(null, p.variants.map(function (v) { return v.price; }));
       var pr = make("span", "ring-price", (p.variants.length > 1 ? "מ-" : "") + money(lo)); pr.setAttribute("dir", "ltr"); meta.appendChild(pr);
+      c.setAttribute("aria-label", p.name + ", " + (p.variants.length > 1 ? "החל מ-" : "") + money(lo));
       c.appendChild(img); c.appendChild(shade); c.appendChild(ico); c.appendChild(meta);
       c.addEventListener("click", function () { if (moved > 6) return; self.to(i); });
       stage.appendChild(c); return c;
@@ -122,12 +123,13 @@
     var live = make("p", "sr"); live.setAttribute("aria-live", "polite"); mount.appendChild(live);
     var detail = make("div", "ring-detail"); mount.appendChild(detail);
     var nav = make("div", "ring-nav");
-    var prev = make("button", "rbtn", "›"); prev.type = "button"; prev.setAttribute("aria-label", "הקודם");
-    var next = make("button", "rbtn", "‹"); next.type = "button"; next.setAttribute("aria-label", "הבא");
+    var prev = make("button", "rbtn", "›"); prev.type = "button"; prev.setAttribute("aria-label", "הקודם: " + label);
+    var next = make("button", "rbtn", "‹"); next.type = "button"; next.setAttribute("aria-label", "הבא: " + label);
     prev.addEventListener("click", function () { self.to(((sel - 1) + N) % N, true); });
     next.addEventListener("click", function () { self.to((sel + 1) % N, true); });
     nav.appendChild(prev); nav.appendChild(next); mount.appendChild(nav);
 
+    function mark() { cards.forEach(function (c, i) { c.classList.toggle("sel", i === sel); c.setAttribute("aria-pressed", String(i === sel)); }); }
     function paint() {
       if (R > 0) {
         stage.style.transform = "translateZ(" + (-R) + "px) rotateY(" + theta + "deg)";
@@ -140,11 +142,11 @@
         }
       }
       var idx = ((Math.round(-theta / step) % N) + N) % N;
-      if (idx !== sel) { sel = idx; showDetail(); cards.forEach(function (c, i) { c.classList.toggle("sel", i === sel); }); }
+      if (idx !== sel) { sel = idx; showDetail(); mark(); }
     }
     function showDetail() {
       var p = items[sel]; detail.innerHTML = "";
-      var top = make("div", "dt-top"); top.appendChild(make("h5", "dt-name", p.name));
+      var top = make("div", "dt-top"); top.appendChild(make("h4", "dt-name", p.name));
       if (p.kosher) top.appendChild(make("span", "dt-kos", p.kosher));
       detail.appendChild(top);
       var ul = make("ul", "dt-vars");
@@ -175,16 +177,17 @@
         if (Math.abs(vel) > 0.012) raf = requestAnimationFrame(tick); else { raf = 0; snapTo(nearest()); }
       })(last);
     }
+    function keys(e) { if (e.key === "ArrowLeft") { e.preventDefault(); next.click(); } else if (e.key === "ArrowRight") { e.preventDefault(); prev.click(); } }
     self.to = function (i, force) {
-      if (R === 0) { sel = i; showDetail(); return; }
+      if (R === 0) { sel = i; showDetail(); mark(); return; }
       var cur = ((Math.round(-theta / step) % N) + N) % N; var d = i - cur;
       if (d > N / 2) d -= N; if (d < -N / 2) d += N;
       snapTo(theta - d * step);
     };
     if (R === 0) { /* fewer than six items: plain row instead of a ring */
       view.classList.add("flat"); stage.style.transform = "none";
-      cards.forEach(function (c, i) { c.style.position = "relative"; c.style.margin = "0 6px"; c.style.transform = "none"; c.addEventListener("click", function () { sel = i; showDetail(); cards.forEach(function (x, j) { x.classList.toggle("sel", j === i); }); }); });
-      sel = 0; showDetail(); cards[0].classList.add("sel"); nav.hidden = true; return;
+      cards.forEach(function (c, i) { c.style.position = "relative"; c.style.margin = "0 6px"; c.style.transform = "none"; });
+      view.addEventListener("keydown", keys); sel = 0; showDetail(); mark(); nav.hidden = true; return;
     }
     function down(e) { stop(); dragging = true; moved = 0; lastX = e.clientX; lastT = performance.now(); samples = []; vel = 0; try { view.setPointerCapture(e.pointerId); } catch (x) {} view.classList.add("drag"); }
     function move(e) {
@@ -201,22 +204,24 @@
     }
     view.addEventListener("pointerdown", down); view.addEventListener("pointermove", move); view.addEventListener("pointerup", up); view.addEventListener("pointercancel", up);
     view.addEventListener("wheel", function (e) { var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0); if (!d) return; e.preventDefault(); stop(); theta -= d * 0.3; paint(); clearTimeout(self._w); self._w = setTimeout(function () { snapTo(nearest()); }, 140); }, { passive: false });
-    view.addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") { e.preventDefault(); next.click(); } else if (e.key === "ArrowRight") { e.preventDefault(); prev.click(); } });
+    view.addEventListener("keydown", keys);
     paint();
     self.destroy = function () { stop(); };
   }
 
   /* ---------- page ---------- */
   var catPhoto = { "לחמים": "img-draft/more/m-10.jpg", "מאפים": "img-draft/more/m-04.jpg", "עוגות": "img-draft/more/m-08.jpg", "קינוחים": "img-draft/more/m-06.jpg", "ממרחים": "img-draft/more/m-04.jpg", "שתייה": "img-draft/more/m-05.jpg" };
+  /* הכפתורים נבנים מחדש בכל בחירה, ולכן מחזירים אליהם את הפוקוס */
+  function refocus(host, q) { var n = host.querySelector(q); if (n) n.focus({ preventScroll: true }); }
   function renderTabs(counts) {
     elTabs.innerHTML = "";
     order.forEach(function (c) {
       if (!counts[c]) return;
       var sel = !state.q && state.cat === c;
-      var b = make("button", "cat" + (sel ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(sel));
+      var b = make("button", "cat" + (sel ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", String(sel));
       var ph = make("span", "cat-ph"); var im = make("img"); im.src = catPhoto[c]; im.alt = ""; im.loading = "lazy"; im.draggable = false; ph.appendChild(im);
       b.appendChild(ph); b.appendChild(make("span", "cat-name", c)); b.appendChild(make("span", "cat-n", counts[c] + " מוצרים"));
-      b.addEventListener("click", function () { state.cat = c; state.q = ""; if (elQ) elQ.value = ""; render(); });
+      b.addEventListener("click", function () { state.cat = c; state.q = ""; if (elQ) elQ.value = ""; render(); refocus(elTabs, ".cat.on"); });
       elTabs.appendChild(b);
     });
   }
@@ -225,7 +230,7 @@
     ["חלבי", "פרווה", "טבעוני"].forEach(function (k) {
       if (!all.some(function (p) { return p.kosher === k; })) return;
       var b = make("button", "ktog", k); b.type = "button"; b.setAttribute("aria-pressed", String(state.kos === k));
-      b.addEventListener("click", function () { state.kos = state.kos === k ? "" : k; render(); });
+      b.addEventListener("click", function () { state.kos = state.kos === k ? "" : k; render(); [].forEach.call(elKos.children, function (n) { if (n.textContent === k) n.focus({ preventScroll: true }); }); });
       elKos.appendChild(b);
     });
   }
@@ -245,7 +250,7 @@
     });
     names.forEach(function (n) {
       var block = make("section", "ring-block");
-      block.appendChild(make("h4", "ring-title", n.indexOf(": ") > -1 ? n.split(": ")[1] : n));
+      block.appendChild(make("h3", "ring-title", n.indexOf(": ") > -1 ? n.split(": ")[1] : n));
       var mount = make("div", "ring-mount"); block.appendChild(mount); elRings.appendChild(block);
       rings.push(new Ring(groups[n], mount, n));
     });

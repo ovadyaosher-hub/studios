@@ -1,0 +1,75 @@
+/* כפתור הנגישות, החלון וההתאמות */
+.a11y { --a-bg: #fff; --a-ink: #0f0f10; --a-main: #1b4f8f; position: fixed; z-index: 35; left: 0; top: 42%; font-family: "Heebo", Arial, sans-serif; font-size: 17px; line-height: 1.4; text-shadow: none; }
+.a11y-btn { display: grid; place-items: center; width: 50px; height: 50px; padding: 5px; border: 2px solid #fff; border-left: 0; border-radius: 0 14px 14px 0; background: var(--a-main); color: #fff; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+.a11y-btn svg { width: 100%; height: 100%; display: block; }
+.a11y-btn:hover { background: #123a6c; }
+.a11y :focus-visible { outline: 3px solid #0f0f10; outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+.a11y-panel { position: fixed; left: 12px; top: 50%; transform: translateY(-50%); width: min(320px, calc(100vw - 24px)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 14px 16px 16px; border-radius: 18px; background: var(--a-bg); color: var(--a-ink); box-shadow: 0 18px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.2); }
+.a11y-panel[hidden] { display: none; }
+.a11y-head { display: flex; align-items: center; justify-content: space-between; }
+.a11y-head h2 { margin: 0; font-size: 22px; font-weight: 800; color: var(--a-ink); outline: none; }
+.a11y-panel button { min-height: 44px; border: 1.5px solid #6b6b70; border-radius: 12px; background: #fff; color: var(--a-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.a11y-panel .a11y-x { width: 44px; border: 0; }
+.a11y-size { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; } .a11y-size button { width: 56px; } .a11y-size button[aria-disabled="true"] { color: #6b6b70; border-style: dashed; }
+.a11y-opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.a11y-panel .a11y-opt { width: 100%; padding: 6px 12px; text-align: start; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.a11y-opt::after { content: "כבוי"; font-weight: 500; font-size: 15px; } .a11y-opt::after { content: "כבוי" / ""; }
+.a11y-panel .a11y-opt[aria-pressed="true"] { background: var(--a-main); border-color: var(--a-main); color: #fff; } .a11y-opt[aria-pressed="true"]::after { content: "✓ פועל"; content: "✓ פועל" / ""; }
+.a11y-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; } .a11y-foot a { color: var(--a-main); font-weight: 700; padding: 10px 0; } .a11y-foot button { padding: 0 16px; }
+
+/* גודל טקסט */
+html.a11y-size-1 { font-size: 118%; } html.a11y-size-2 { font-size: 136%; } html.a11y-size-3 { font-size: 155%; }
+html.a11y-size-1 body { font-size: 21px; } html.a11y-size-2 body { font-size: 24.5px; } html.a11y-size-3 body { font-size: 28px; }
+html[class*="a11y-size"] .dock { max-width: calc(100vw - 16px); } html[class*="a11y-size"] .dock a { padding-inline: .7rem; white-space: nowrap; font-size: min(.98rem, 21px); }
+html[class*="a11y-size"] .ring-name, html[class*="a11y-size"] .ring-price { font-size: min(1.02rem, 21px); }
+html[class*="a11y-size"] .vplay { bottom: auto; top: .8rem; } html[class*="a11y-size"] .vsound { font-size: min(1rem, 22px); }
+html[class*="a11y-size"] .ico { opacity: .35; }
+html[class*="a11y-size"] .hero h1, html[class*="a11y-size"] .big { overflow-wrap: anywhere; }
+
+/* עצירת תנועה */
+html.a11y-still { scroll-behavior: auto; }
+html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animation: none !important; transition: none !important; }
+html.a11y-still .reveal { opacity: 1; transform: none; }
+html.a11y-still .tour-dust, html.a11y-still .tour-glow, html.a11y-still .tour-scene { display: none; }
+
+html.a11y-links a, html.a11y-links main button:not(.cat):not(.ring-card) { text-decoration: underline 2px; text-underline-offset: 4px; }
+html.a11y-links main a, html.a11y-links main button, html.a11y-links .foot a, html.a11y-links .dock a { outline: 2px solid currentColor; outline-offset: 2px; }
+html.a11y-space body, html.a11y-space p, html.a11y-space li, html.a11y-space label { line-height: 1.9 !important; letter-spacing: .05em; word-spacing: .14em; }
+html.a11y-font body, html.a11y-font main *, html.a11y-font .foot *, html.a11y-font .dock *, html.a11y-font .cart-box * { font-family: Arial, sans-serif !important; letter-spacing: normal; }
+html.a11y-cursor, html.a11y-cursor * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24'%3E%3Cpath d='M4 2v18l5-5 3.500 7 3-1.500L12 14h7z' fill='%23000' stroke='%23fff' stroke-width='1.300'/%3E%3C/svg%3E") 7 3, auto !important; }
+
+/* ניגודיות גבוהה: שחור, לבן וצהוב, בלי הרקע */
+html.a11y-contrast, html.a11y-contrast body, html.a11y-contrast body.tour { background: #000 !important; color: #fff; --cream: #000; --cream-deep: #fff; --wheat: #ff0; --ink: #fff; --ink2: #fff; --accent: #ff0; --paper: #000; --soft: #000; --ok: #ff0; }
+html.a11y-contrast .tour-stage, html.a11y-contrast .tour-fade, html.a11y-contrast .hero-slides, html.a11y-contrast .hero-veil { visibility: hidden; }
+html.a11y-contrast body main { --ink: #fff; --ink2: #fff; --accent: #ff0; color: #fff; }
+html.a11y-contrast main *:not(.ring-shade):not(svg):not(path), html.a11y-contrast .foot *, html.a11y-contrast .cart-box * { text-shadow: none !important; }
+html.a11y-contrast main :is(p, h1, h2, h3, h4, li, span, label), html.a11y-contrast .foot p, html.a11y-contrast .brand span, html.a11y-contrast .cart-box :is(p, h2, span) { color: #fff; }
+html.a11y-contrast :is(.sec, .hero, .foot, .marquee, .top, .cart-box) { background: #000 !important; }
+html.a11y-contrast main a:not(.scroll-cue), html.a11y-contrast .foot a, html.a11y-contrast .top a, html.a11y-contrast .cart-note a { color: #ff0 !important; }
+html.a11y-contrast :is(.pill, .add, .vsound, .vplay, .rbtn, .cbtn, .btn, .dock, .dock a, .dock-cart, .cart-step button, .cart-x) { background: #000 !important; color: #ff0 !important; border-color: #ff0 !important; }
+html.a11y-contrast :is(.pill, .add, .vsound, .vplay, .rbtn, .dock) { box-shadow: 0 0 0 2px #ff0 !important; }
+html.a11y-contrast .cart-box { box-shadow: 0 0 0 2px #fff; }
+html.a11y-contrast :is(input, select, textarea) { background: #000 !important; color: #fff !important; border: 2px solid #fff !important; color-scheme: dark; }
+html.a11y-contrast input::placeholder { color: #fff !important; }
+html.a11y-contrast .ktog[aria-pressed="true"], html.a11y-contrast .cat.on .cat-name { color: #ff0 !important; }
+html.a11y-contrast .ring-shade { background: rgba(0,0,0,.75); }
+html.a11y-contrast .note-todo, html.a11y-contrast main .missing { background: #000; color: #ff0; outline: 1px dashed #ff0; }
+html.a11y-contrast :focus-visible { outline: 3px solid #0ff !important; outline-offset: 3px; }
+
+/* כפתור השהיה לכל סרטון, וניווט בגלגל */
+.vplay { position: absolute; inset-inline-start: .8rem; bottom: .8rem; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.88); color: #0f0f10; font: inherit; font-weight: 800; cursor: pointer; display: grid; place-items: center; }
+.vplay svg { width: 20px; height: 20px; }
+.ring-card:focus-visible { outline: 4px solid #fff; outline-offset: -6px; }
+.missing { background: #fff3b0; color: #4a3b00; padding: 0 .3em; border-radius: 5px; font-weight: 700; }
+.doc table { border-collapse: collapse; }
+/* בטלפון: נמוך יותר, במקום שבו אין כותרת או כפתורים במסך הפתיחה */
+@media (max-width: 700px) { .a11y { top: auto; bottom: 178px; } .a11y-btn { width: 46px; height: 46px; } }
+@media print { .a11y { display: none; } }
+@media (forced-colors: active) { .a11y-btn { border: 2px solid ButtonText; } }
+main:focus { outline: none; }
+
+/* ניגודיות של 4.5:1 לטקסט קטן מעל הסרטון: שכבת הכהיה דקה, וטקסט משנה בהיר יותר */
+.tour-stage::after { content: ""; position: absolute; inset: 0; z-index: 4; background: rgba(15,8,2,.15); }
+html:not(.a11y-contrast) body.tour main { --ink2: #fff; }
+html:not(.a11y-contrast) body.tour :is(.hero-lead, .lead-l) { color: #fff; }
+html:not(.a11y-contrast) body.tour main :is(.kicker, .dt-price, .ktog[aria-pressed="true"], .cat.on .cat-name) { color: #ffe3cf; }

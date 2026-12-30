@@ -91,35 +91,44 @@
         li.appendChild(make("span", "cart-name", label(it)));
         var st = make("span", "cart-step");
         var minus = make("button", "", "−"); minus.type = "button"; minus.setAttribute("aria-label", "פחות: " + label(it));
-        minus.addEventListener("click", function () { it.qty -= 1; if (it.qty <= 0) items.splice(i, 1); save(); drawBar(); if (!items.length) { close(); } else drawLines(); });
-        var q = make("span", "cart-q", String(it.qty)); q.setAttribute("dir", "ltr");
+        minus.addEventListener("click", function () { it.qty -= 1; if (it.qty <= 0) items.splice(i, 1); save(); drawBar(); if (!items.length) { close(); } else { drawLines(); back2(Math.min(i, items.length - 1), 0); } });
+        var q = make("span", "cart-q", String(it.qty)); q.setAttribute("dir", "ltr"); q.setAttribute("role", "status");
         var plus = make("button", "", "+"); plus.type = "button"; plus.setAttribute("aria-label", "יותר: " + label(it));
-        plus.addEventListener("click", function () { it.qty += 1; save(); drawBar(); drawLines(); });
+        plus.addEventListener("click", function () { it.qty += 1; save(); drawBar(); drawLines(); back2(i, 1); });
         st.appendChild(minus); st.appendChild(q); st.appendChild(plus); li.appendChild(st);
         var pr = make("span", "cart-price", money(it.price * it.qty)); pr.setAttribute("dir", "ltr"); li.appendChild(pr);
         list.appendChild(li);
       });
       totalEl.textContent = "סה\"כ משוער: " + money(total());
     }
+    /* הרשימה נבנית מחדש, ולכן מחזירים את הפוקוס לאותו כפתור */
+    function back2(i, n) { var li = list.children[i]; if (li) li.querySelectorAll("button")[n].focus(); }
     drawLines();
 
     function fld(lbl, input) { var l = make("label", "cart-field"); l.appendChild(make("span", "", lbl)); l.appendChild(input); return l; }
-    var name = make("input"); name.type = "text"; name.autocomplete = "name"; name.required = true;
+    var name = make("input"); name.type = "text"; name.autocomplete = "name"; name.required = true; name.setAttribute("aria-describedby", "cart-msg");
     var phone = make("input"); phone.type = "tel"; phone.autocomplete = "tel"; phone.setAttribute("inputmode", "tel"); phone.setAttribute("dir", "ltr");
     var type = make("select"); [["pickup", "איסוף מהמאפייה"], ["delivery", "משלוח (לתיאום)"]].forEach(function (o) { var op = make("option", "", o[1]); op.value = o[0]; type.appendChild(op); });
     var date = make("input"); date.type = "date"; date.min = todayISO(); date.value = todayISO();
     var time = make("input"); time.type = "time";
     var notes = make("textarea"); notes.rows = 2;
-    var msg = make("p", "cart-msg"); msg.setAttribute("role", "alert");
+    var msg = make("p", "cart-msg"); msg.id = "cart-msg"; msg.setAttribute("role", "alert");
 
     function valid() {
-      if (!name.value.trim()) { msg.textContent = "נא למלא שם."; name.focus(); return null; }
+      if (!name.value.trim()) { msg.textContent = "נא למלא שם."; name.setAttribute("aria-invalid", "true"); name.focus(); return null; }
+      name.removeAttribute("aria-invalid"); msg.textContent = "";
       return { name: name.value.trim(), phone: phone.value.trim(), type: type.value, date: date.value, time: time.value, notes: notes.value.trim() };
     }
     function copyText(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
       var ta = make("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
       try { document.execCommand("copy"); } catch (e) { /* ignore */ } ta.remove(); return Promise.resolve();
+    }
+    /* הודעה לפי סעיף 11 לחוק הגנת הפרטיות, לפני מסירת הפרטים */
+    function privacy() {
+      var p = make("p", "cart-note", "אין חובה לפי חוק למסור את הפרטים. בלי שם אי אפשר להכין את ההזמנה, ובלי טלפון ייתכן שלא נוכל לתאם אותה. חכמת הלחם תשתמש בהם רק לטיפול בהזמנה. יש לכם זכות לעיין במידע ולבקש לתקן אותו. ");
+      [["privacy.html", "מדיניות הפרטיות"], ["terms.html", "תנאי ההזמנה והביטול"]].forEach(function (l, i) { if (i) p.appendChild(document.createTextNode(" · ")); var a = make("a", "", l[1]); a.href = l[0]; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-label", l[1] + " (נפתח בלשונית חדשה)"); p.appendChild(a); });
+      return p;
     }
     var actions = make("div", "cart-actions");
     var wa = make("button", "cbtn cbtn-primary", CFG.whatsapp ? "שליחה בוואטסאפ" : "העתקת ההזמנה"); wa.type = "button";
@@ -139,7 +148,7 @@
     actions.appendChild(clear);
 
     var body = make("div", "cart-body");
-    [list, totalEl, fld("שם", name), fld("טלפון (לתיאום)", phone), fld("סוג", type), fld("תאריך", date), fld("שעה", time), fld("הערות", notes), msg, actions,
+    [list, totalEl, fld("שם", name), fld("טלפון (לתיאום)", phone), fld("סוג", type), fld("תאריך", date), fld("שעה", time), fld("הערות", notes), privacy(), msg, actions,
       make("p", "cart-note", "אין תשלום באתר. ההזמנה נשלחת למאפייה, והיא תאשר מחיר וזמינות.")].forEach(function (n) { body.appendChild(n); });
     box.appendChild(head); box.appendChild(body); host.appendChild(back); host.appendChild(box);
     document.addEventListener("keydown", onKey);
