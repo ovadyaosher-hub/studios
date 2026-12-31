@@ -127,10 +127,12 @@ body.tour .dock { -webkit-backdrop-filter: none; backdrop-filter: none; backgrou
 body.tour .hero-content { text-shadow: 0 1px 10px rgba(20,12,6,.55); }
 /* פתיחה: הלוגו והכיתוב עומדים, והפס השחור עולה מתחתית המסך ועובר מעליהם */
 .tour-open { position: relative; height: 200svh; }
-body.tour .tour-open > .hero { position: sticky; top: 0; }
+/* fixed ולא sticky: ב-Safari רכיב sticky מתעדכן באיחור, והלוגו והכיתוב רועדים בגלילה. אחרי שהפס יצא (past) הפתיחה עולה עם הדף */
+body.tour .tour-open > .hero { position: fixed; top: 0; inset-inline: 0; }
+body.tour .tour-open.past > .hero { position: absolute; top: auto; bottom: 0; }
 body.tour .tour-open > .marquee { position: absolute; z-index: 4; inset-inline: 0; top: calc(100svh - var(--mq, 56px) - max(10px, env(safe-area-inset-bottom))); background: rgb(18,13,9); }
 html.a11y-still .tour-open { height: auto; } html.a11y-still body.tour .tour-open > .hero, html.a11y-still body.tour .tour-open > .marquee { position: relative; top: auto; }
-@media (prefers-reduced-motion: reduce) { .tour-open { height: auto; } body.tour .tour-open > .hero, body.tour .tour-open > .marquee { position: relative; top: auto; } }
+@media (prefers-reduced-motion: reduce) { .tour-open { height: auto; } body.tour .tour-open > .hero, body.tour .tour-open.past > .hero, body.tour .tour-open > .marquee { position: relative; top: auto; } }
 /* הסרטונים והקטגוריות פרוסים לאורך הישיבה בחוץ, במקום בשורה אחת */
 body.tour .vrow { display: grid; grid-template-columns: 1fr 1fr; gap: 14vh 1rem; width: min(980px, 100% - 2.4rem); margin: 0 auto; padding: 0; overflow: visible; scroll-snap-type: none; justify-content: stretch; }
 body.tour .vcard { width: min(300px, 100%); max-height: none; justify-self: center; } body.tour .vcard:nth-child(even) { margin-top: 24vh; margin-bottom: -24vh; }
@@ -142,5 +144,5 @@ body.tour #about { padding-top: 16vh; } body.tour #watch { padding-top: 16vh; } 
 body.tour .tour-open > .hero { min-height: 100svh; padding-bottom: calc(var(--mq, 56px) + max(10px, env(safe-area-inset-bottom)) + 22px); }
 body.tour .hero-veil { display: none; }
 /* התזוזה העדינה של הפריטים לא תרחיב את הדף לצדדים */
-body.tour main { overflow-x: clip; }
+body.tour main > .sec { overflow-x: clip; }
 .cart-field[hidden] { display: none; }

@@ -185,6 +185,8 @@
     var tabs = document.getElementById("tabs"), strip = document.querySelector(".marquee"), sec = document.querySelector("#visit"); if (!tabs || !tabs.children.length) return;
     function group(cls) { var w = el("div", cls); w.setAttribute("role", "group"); w.setAttribute("aria-label", "קטגוריות התפריט"); return w; }
     var top = document.getElementById("top"), open = el("div", "tour-open"); top.parentNode.insertBefore(open, top); open.appendChild(top); if (strip) open.appendChild(strip);
+    /* הפתיחה נעוצה עד שהפס השחור יוצא מהמסך, ואז עולה עם הדף */
+    var past = null; function pinned() { var on = window.scrollY >= open.offsetTop + open.offsetHeight - top.offsetHeight; if (on !== past) { past = on; open.classList.toggle("past", on); } } window.addEventListener("scroll", pinned, { passive: true }); window.addEventListener("resize", pinned); pinned();
     if (sec) { var w = group("wrap tour-shelf"); [].forEach.call(tabs.children, function (t) { var b = cat(t.querySelector(".cat-name").textContent.trim(), "", "tour-cat"); if (b) w.appendChild(b); }); sec.appendChild(w); }
     /* כל פריט זז קצת אחרת עם הגלילה: [בורר, למעלה ולמטה, לצדדים, סיבוב] */
     [[".vcard", .1, .05, 1.6], [".tour-cat", .09, .04, 1.6], ["#about .big, #watch .big, #visit .big", .05, .06, 0], ["#about .lead-l, .visit-links", .03, -.05, 0]].forEach(function (d) {
